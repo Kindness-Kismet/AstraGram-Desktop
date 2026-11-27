@@ -36,7 +36,7 @@ class RemoteBuildInterrupted(RemoteBuildError):
 
 
 class TransientGitHubApiError(RemoteBuildError):
-    """表示只适合由幂等读取操作短暂重试的 GitHub API 故障。"""
+    """表示幂等读取可在构建等待期限内重试的 GitHub API 故障。"""
 
 
 class RemoteRunNotFoundError(RemoteBuildError):
@@ -319,6 +319,20 @@ def run_remote_build(
                 )
             try:
                 payload = api.get_run(repository, run_id)
+            except TransientGitHubApiError as error:
+                # 状态读取失败不代表构建失败，沿用总超时继续轮询同一 run_id。
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    continue
+                delay = min(poll_interval_seconds, remaining)
+                print(
+                    f"warning: {error}; retrying status check in {delay:g}s "
+                    f"({remaining:g}s remaining)",
+                    file=sys.stderr,
+                    flush=True,
+                )
+                sleep(delay)
+                continue
             except RemoteRunNotFoundError:
                 now = monotonic()
                 remaining_total = deadline - now
