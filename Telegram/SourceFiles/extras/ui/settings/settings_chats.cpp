@@ -9,11 +9,14 @@
 #include "extras/ui/settings/settings_extras_utils.h"
 #include "extras/ui/settings/settings_main.h"
 #include "chat_helpers/emoji_sets_manager.h"
+#include "lang/lang_keys.h"
 #include "settings/settings_builder.h"
 #include "settings/settings_common.h"
+#include "styles/style_layers.h"
 #include "styles/style_extras_icons.h"
 #include "styles/style_menu_icons.h"
 #include "styles/style_settings.h"
+#include "ui/widgets/labels.h"
 #include "ui/wrap/vertical_layout.h"
 #include "window/window_session_controller.h"
 
@@ -189,12 +192,6 @@ void BuildGroupsAndChannels(SectionBuilder &builder, ExtrasSectionBuilder &extra
 		.setter = &ExtrasSettings::setSendForwardFirst,
 	});
 	extras.addSettingToggle({
-		.id = u"extras/mediaViewerInWindow"_q,
-		.title = tr::extras_MediaViewerInWindow(),
-		.getter = &ExtrasSettings::mediaViewerInWindow,
-		.setter = &ExtrasSettings::setMediaViewerInWindow,
-	});
-	extras.addSettingToggle({
 		.id = u"extras/showMessageShot"_q,
 		.title = tr::extras_SettingsShowMessageShot(),
 		.getter = &ExtrasSettings::showMessageShot,
@@ -204,6 +201,24 @@ void BuildGroupsAndChannels(SectionBuilder &builder, ExtrasSectionBuilder &extra
 	builder.addSkip();
 	builder.addDividerText(tr::extras_SettingsShowMessageShotDescription());
 	builder.addSkip();
+}
+
+void BuildMediaViewer(SectionBuilder &builder, ExtrasSectionBuilder &extras) {
+	builder.addSubsectionTitle(tr::extras_MediaViewerSettings());
+	extras.addSettingToggle({
+		.id = u"extras/mediaViewerInWindow"_q,
+		.title = tr::extras_MediaViewerInWindow(),
+		.getter = &ExtrasSettings::mediaViewerInWindow,
+		.setter = &ExtrasSettings::setMediaViewerInWindow,
+	});
+	extras.addSettingToggle({
+		.id = u"extras/mediaViewerWheelZoom"_q,
+		.title = tr::extras_MediaViewerWheelZoom(),
+		.getter = &ExtrasSettings::mediaViewerWheelZoom,
+		.setter = &ExtrasSettings::setMediaViewerWheelZoom,
+	});
+	builder.addDividerText(tr::extras_MediaViewerWheelZoomDescription());
+	extras.addSectionDivider();
 }
 
 void BuildMarks(
@@ -591,6 +606,7 @@ const auto kMeta = BuildHelper({
 	BuildStickersAndEmoji(builder, extras);
 	buildMessageStickers(builder, extras);
 	BuildGroupsAndChannels(builder, extras);
+	BuildMediaViewer(builder, extras);
 	BuildMarks(builder, extras, previewState);
 	BuildWideMessagesMultiplier(builder, extras, previewState);
 	BuildContextMenuElements(builder, extras);

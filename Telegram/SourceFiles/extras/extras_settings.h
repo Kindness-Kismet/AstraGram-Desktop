@@ -403,6 +403,7 @@ public:
 	[[nodiscard]] bool useQuickForwardMenu() const { return _useQuickForwardMenu.current(); }
 	[[nodiscard]] bool sendForwardFirst() const { return _sendForwardFirst.current(); }
 	[[nodiscard]] bool mediaViewerInWindow() const { return _mediaViewerInWindow.current(); }
+	[[nodiscard]] bool mediaViewerWheelZoom() const { return _mediaViewerWheelZoom; }
 	[[nodiscard]] PeerIdDisplay showPeerId() const { return _showPeerId.current(); }
 	[[nodiscard]] bool showMessageSeconds() const { return _showMessageSeconds.current(); }
 	[[nodiscard]] bool smoothScrolling() const { return _smoothScrolling.current(); }
@@ -524,6 +525,7 @@ public:
 	void setUseQuickForwardMenu(bool val);
 	void setSendForwardFirst(bool val);
 	void setMediaViewerInWindow(bool val);
+	void setMediaViewerWheelZoom(bool val);
 	void setShowPeerId(PeerIdDisplay val);
 	void setShowMessageSeconds(bool val);
 	void setSmoothScrolling(bool val);
@@ -861,6 +863,7 @@ private:
 	rpl::variable<bool> _sendForwardFirst = false;
 	// 图片和视频查看器只铺满主窗口，全屏改为按需进入。
 	rpl::variable<bool> _mediaViewerInWindow = true;
+	bool _mediaViewerWheelZoom = false;
 	rpl::variable<PeerIdDisplay> _showPeerId = PeerIdDisplay::BotApi;
 	rpl::variable<bool> _showMessageSeconds = false;
 	rpl::variable<bool> _smoothScrolling = true;

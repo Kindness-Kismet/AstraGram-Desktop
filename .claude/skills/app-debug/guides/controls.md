@@ -41,7 +41,7 @@
 
 `control.wheel <目标> <增量> [pixel] [ctrl]` 在应用内部投递滚轮事件；普通滚轮一格为 120，负值向下。
 `pixel` 使用像素增量与触控板更新阶段；结合多次 `control.scroll` 查询验证位置变化，不移动系统鼠标。
-`ctrl` 为事件附加控制键，供媒体查看器缩放等组合操作验证；不操作系统键盘。
+`ctrl` 为事件附加控制键，不操作系统键盘。媒体查看器默认 Ctrl + 滚轮缩放；开启 `mediaViewerWheelZoom` 后改为普通滚轮缩放、Ctrl + 滚轮翻页，结合 `media.state` 核对缩放和当前消息。
 滚轮从目标中心命中实际子控件后投递，沿用界面的事件处理。
 
 ## `control.hover <objectName | #序号> <on|off>`

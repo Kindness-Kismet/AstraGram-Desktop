@@ -637,7 +637,7 @@ void activateButton(not_null<Ui::AbstractButton*> button) {
 	auto event = QWheelEvent(local, global,
 		pixel ? QPoint(0, delta) : QPoint(), pixel ? QPoint() : QPoint(0, delta),
 		Qt::NoButton, modifiers, pixel ? Qt::ScrollUpdate : Qt::NoScrollPhase, false,
-		Qt::MouseEventSynthesizedByApplication,
+		pixel ? Qt::MouseEventSynthesizedByApplication : Qt::MouseEventNotSynthesized,
 		pixel ? &touchpad : QPointingDevice::primaryPointingDevice());
 	event.setTimestamp(crl::now());
 	QApplication::sendEvent(receiver, &event);
