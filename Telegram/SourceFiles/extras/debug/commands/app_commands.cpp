@@ -1,6 +1,7 @@
 #ifdef _DEBUG
 #include "extras/debug/commands/commands_internal.h"
 #include "extras/debug/debug_login.h"
+#include "extras/debug/debug_server.h"
 #include "extras/debug/window_focus.h"
 #include "extras/features/window_material/window_material.h"
 
@@ -16,6 +17,8 @@
 #include "ui/widgets/rp_window.h"
 #include "window/window_controller.h"
 
+#include <QtCore/QCoreApplication>
+
 namespace ExtrasDebug::Commands {
 namespace {
 
@@ -28,6 +31,9 @@ using json = nlohmann::json;
 		{ "version", AppVersionStr },
 		{ "versionCode", AppVersion },
 		{ "configuration", "Debug" },
+		{ "pid", QCoreApplication::applicationPid() },
+		{ "executable", QCoreApplication::applicationFilePath().toStdString() },
+		{ "instanceId", ServerInstanceId().toStdString() },
 		{ "workingDir", cWorkingDir().toStdString() },
 		{ "debugLogs", Logs::DebugEnabled() },
 		{ "hasSession", session != nullptr },
@@ -79,8 +85,9 @@ using json = nlohmann::json;
 	if (Core::UpdaterDisabled() || !Core::checkReadyUpdate()) {
 		return Result::Err(u"no verified update is ready"_q);
 	}
-	crl::on_main([] { Core::Restart(); });
-	return Result::Ok(u"verified update restart scheduled"_q);
+	return Result::Ok(u"verified update restart scheduled"_q, [] {
+		Core::Restart();
+	});
 }
 
 // 报告更新源配置：文件内容与内存里解析出的前缀不一致时，说明前缀被固定值
@@ -116,12 +123,9 @@ using json = nlohmann::json;
 }
 
 [[nodiscard]] Result Quit(const QStringList &) {
-	// 立即退出会让 OK 还没写出去就断链，客户端读到的是连接重置。排到事件循环
-	// 尾部，等 Reply 把响应刷进 socket 之后再退。
-	crl::on_main([] {
+	return Result::Ok(u"quit requested"_q, [] {
 		Core::Quit();
 	});
-	return Result::Ok();
 }
 
 [[nodiscard]] Result Help(const QStringList &) {
@@ -145,6 +149,7 @@ const HandlerMap &AppHandlers() {
 	static const auto result = HandlerMap{
 		{ u"app.ping"_q, &Ping },
 		{ u"app.quit"_q, &Quit },
+		{ u"app.status"_q, &AppInfo },
 		{ u"app.info"_q, &AppInfo },
 		{ u"app.check-update"_q, &CheckUpdate },
 		{ u"app.install-update"_q, &installUpdate },

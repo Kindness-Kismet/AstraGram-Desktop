@@ -23,7 +23,7 @@ AstraGram 是 Telegram Desktop 的 fork，前身为 AyuGram Desktop，在上游�
 - `lib_ui`、`lib_tl`、`codegen` 是 fork 子模块；其余 `lib_*` 通常作为只读依赖。`cmake` 使用官方子模块，定制由构建补丁维护。
 - `extras/extras_ui_settings.h` 由 `Telegram/lib_ui/extras/` 提供，主应用和生成样式共同使用；保留样式生成器固定的包含路径。
 - UI、`Data::Session`、`History`、`PeerData` 由主线程持有；工作线程经 `extras/utils/telegram_helpers.h` 的 `dispatchToMainThread` 访问，不直接调用 `ExtrasSettings::getInstance()` 或 `Core::App()`。
-- 调试服务在主线程创建 `QTcpServer`，监听 `127.0.0.1:20100`，同步处理命令；服务和模拟模式受 `_DEBUG` 编译边界约束。
+- 调试服务在主线程处理本机 IPC 的 JSON 行请求：Windows 使用当前用户专属命名管道，Linux 使用抽象 Unix 套接字，macOS 使用私有目录内的 Unix 套接字；服务和模拟模式受 `_DEBUG` 编译边界约束。
 - 应用实例身份按当前用户与 Debug / Release 类型区分，同一身份单实例；普通重复启动转交给已有实例。数据目录另有占用保护，具体实现见 `core/sandbox.cpp`。
 - 主窗口支持独立聊天等子窗口，关闭与常驻遵循托盘、`workMode`、`closeBehavior` 和平台策略；窗口位置、尺寸和最大化状态沿用 `Core::Settings` 的保存恢复。
 - 并行任务明确各自编辑范围，共享文件、Git 索引、构建产物和调试实例由单一负责人协调。
@@ -136,4 +136,4 @@ AstraGram 是 Telegram Desktop 的 fork，前身为 AyuGram Desktop，在上游�
 
 构建入口管理配置与编译，不手动运行 CMake。依赖配方的内容参与缓存键；产物由版本源和目标架构派生到根 `build/`。Windows 包含主程序、更新器和 `modules/<架构>/TelegramWidgetHelper.exe`，x64 另有图形模块，收集及打包以 `paths.py` 为准。`AYUGRAM_CCACHE` 用于显式选择 ccache，会改变增量构建方式。
 
-调试 CLI 的 `AYUGRAM_DEBUG_ROOT` 可显式选择目标源码根；它仍核对实际可执行路径和数据目录。`--profile` 选择独立调试数据，焦点、停止和现场恢复规则由 app-debug 维护。
+调试 CLI 的 `AYUGRAM_DEBUG_ROOT` 可显式选择目标源码根，`AYUGRAM_DEBUG_EXE` 可指定 Debug 可执行文件。发送命令前核对本机端点、对端进程、可执行路径和数据目录；`--profile` 选择独立调试数据，焦点、停止和现场恢复规则由 app-debug 维护。
