@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "export/view/export_view_settings.h"
 #include "export/view/export_view_progress.h"
 #include "export/export_manager.h"
+#include "extras/features/window_material/window_material.h"
 #include "ui/widgets/labels.h"
 #include "ui/widgets/separate_panel.h"
 #include "ui/wrap/padding_wrap.h"
@@ -175,6 +176,7 @@ void PanelController::createPanel() {
 	_panel = base::make_unique_q<Ui::SeparatePanel>(Ui::SeparatePanelArgs{
 		.onAllSpaces = true,
 	});
+	ExtrasFeatures::WindowMaterial::attachPanel(_panel.get());
 	_panel->setTitle((singleTopic
 		? tr::lng_export_header_topic
 		: singlePeer

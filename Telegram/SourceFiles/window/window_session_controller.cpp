@@ -22,6 +22,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "window/window_columns.h"
 #include "window/window_controller.h"
 #include "window/window_filters_menu.h"
+#include "window/window_lock_widgets.h"
 #include "window/section_widget.h"
 #include "window/window_separate_id.h"
 #include "info/channel_statistics/earn/info_channel_earn_list.h"
@@ -1833,6 +1834,15 @@ SessionController::SessionController(
 		closeFolder();
 	}, lifetime());
 
+	widget()->events(
+	) | rpl::filter([](not_null<QEvent*> event) {
+		return (event->type() == QEvent::DynamicPropertyChange)
+			&& (static_cast<QDynamicPropertyChangeEvent*>(event.get())
+				->propertyName() == kContentLockedProperty);
+	}) | rpl::on_next([=] {
+		setFiltersMenuSuppressed(_filtersMenuSuppressed);
+	}, lifetime());
+
 	rpl::merge(
 		enoughSpaceForFiltersValue() | rpl::skip(1) | rpl::to_empty,
 		Core::App().settings().chatFiltersHorizontalChanges() | rpl::to_empty,
@@ -2204,7 +2214,7 @@ void SessionController::toggleFiltersMenu(bool enabled) {
 		_filters = std::make_unique<FiltersMenu>(
 			widget()->bodyWidget(),
 			this);
-		_filters->setVisible(!_filtersMenuSuppressed);
+		_filters->setVisible(filtersWidth() > 0);
 	} else {
 		_filters = nullptr;
 	}
@@ -2216,12 +2226,10 @@ rpl::producer<> SessionController::filtersMenuChanged() const {
 }
 
 void SessionController::setFiltersMenuSuppressed(bool suppressed) {
-	if (_filtersMenuSuppressed == suppressed) {
-		return;
-	}
 	_filtersMenuSuppressed = suppressed;
-	if (_filters) {
-		_filters->setVisible(!suppressed);
+	const auto visible = (filtersWidth() > 0);
+	if (_filters && _filters->isHidden() == visible) {
+		_filters->setVisible(visible);
 		_filtersMenuChanged.fire({});
 	}
 }
@@ -3588,7 +3596,10 @@ not_null<MainWidget*> SessionController::content() const {
 }
 
 int SessionController::filtersWidth() const {
-	return (_filters && !_filtersMenuSuppressed) ? st::windowFiltersWidth : 0;
+	return (_filters && !_filtersMenuSuppressed
+		&& !widget()->property(kContentLockedProperty).toBool())
+		? st::windowFiltersWidth
+		: 0;
 }
 
 bool SessionController::enoughSpaceForFilters() const {

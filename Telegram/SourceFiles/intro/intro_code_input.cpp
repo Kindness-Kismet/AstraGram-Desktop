@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "intro/intro_code_input.h"
 
+#include "extras/features/window_material/window_material.h"
+
 #include "lang/lang_keys.h"
 #include "ui/abstract_button.h"
 #include "ui/effects/shake_animation.h"
@@ -129,7 +131,9 @@ void CodeDigit::paintEvent(QPaintEvent *e) {
 	clipPath.addRoundedRect(rect(), st::boxRadius, st::boxRadius);
 	p.setClipPath(clipPath);
 
-	p.fillRect(rect(), st::windowBgOver);
+	p.fillRect(rect(), ExtrasFeatures::WindowMaterial::cardColor(
+		this,
+		st::windowBgOver->c));
 	{
 		auto hq = PainterHighQualityEnabler(p);
 		p.strokePath(clipPath, _borderPen);
@@ -260,7 +264,9 @@ void CodeInput::focusOutEvent(QFocusEvent *e) {
 
 void CodeInput::paintEvent(QPaintEvent *e) {
 	auto p = QPainter(this);
-	p.fillRect(rect(), st::windowBg);
+	p.fillRect(rect(), ExtrasFeatures::WindowMaterial::surfaceColor(
+		this,
+		st::windowBg->c));
 }
 
 void CodeInput::keyPressEvent(QKeyEvent *e) {

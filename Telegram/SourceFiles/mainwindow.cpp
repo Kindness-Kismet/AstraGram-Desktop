@@ -121,6 +121,9 @@ MainWindow::MainWindow(not_null<Window::Controller*> controller)
 	_pageCorners->setObjectName(u"window.pageCorners"_q);
 	_pageCorners->setAttribute(Qt::WA_TransparentForMouseEvents);
 	_pageCorners->paintRequest() | rpl::on_next([=] {
+		if (ExtrasFeatures::WindowMaterial::isActive(this)) {
+			return;
+		}
 		const auto fullPage = (_intro && !_intro->isHidden())
 			|| (_passcodeLock && !_passcodeLock->isHidden())
 			|| (_setupEmailLock && !_setupEmailLock->isHidden());
@@ -227,6 +230,7 @@ void MainWindow::clearWidgetsHook() {
 		_passcodeLock.destroy();
 	}
 	_setupEmailLock.destroy();
+	setProperty(Window::kContentLockedProperty, bool(_passcodeLock));
 }
 
 QPixmap MainWindow::grabForSlideAnimation() {
@@ -244,7 +248,8 @@ void MainWindow::preventOrInvoke(Fn<void()> callback) {
 }
 
 void MainWindow::setupPasscodeLock() {
-	auto animated = (_main || _intro);
+	_mediaPreview.destroy();
+	const auto animated = (_main || _intro || _setupEmailLock);
 	auto oldContentCache = animated ? grabForSlideAnimation() : QPixmap();
 	const auto protectScreenshot
 		= ExtrasFeatures::StreamerMode::isWidgetWindowExcluded(this);
@@ -252,6 +257,7 @@ void MainWindow::setupPasscodeLock() {
 		? Core::App().screenshotProtection().protectTransition(this)
 		: rpl::lifetime();
 	_passcodeLock.create(bodyWidget(), &controller());
+	setProperty(Window::kContentLockedProperty, true);
 	updateControlsGeometry();
 
 	ui_hideSettingsAndLayer(anim::type::instant);
@@ -260,6 +266,9 @@ void MainWindow::setupPasscodeLock() {
 	}
 	if (_intro) {
 		_intro->hide();
+	}
+	if (_setupEmailLock) {
+		_setupEmailLock->hide();
 	}
 	if (animated) {
 		_passcodeLock->showAnimated(std::move(oldContentCache), protectScreenshot);
@@ -273,7 +282,8 @@ void MainWindow::setupPasscodeLock() {
 }
 
 void MainWindow::setupSetupEmailLock() {
-	auto animated = (_main || _intro || _passcodeLock);
+	_mediaPreview.destroy();
+	const auto animated = !_passcodeLock && (_main || _intro);
 	auto oldContentCache = animated ? grabForSlideAnimation() : QPixmap();
 	const auto protectScreenshot
 		= ExtrasFeatures::StreamerMode::isWidgetWindowExcluded(this);
@@ -281,6 +291,7 @@ void MainWindow::setupSetupEmailLock() {
 		? Core::App().screenshotProtection().protectTransition(this)
 		: rpl::lifetime();
 	_setupEmailLock.create(bodyWidget(), &controller());
+	setProperty(Window::kContentLockedProperty, true);
 	updateControlsGeometry();
 
 	ui_hideSettingsAndLayer(anim::type::instant);
@@ -291,9 +302,8 @@ void MainWindow::setupSetupEmailLock() {
 		_intro->hide();
 	}
 	if (_passcodeLock) {
-		_passcodeLock->hide();
-	}
-	if (animated) {
+		_setupEmailLock->hide();
+	} else if (animated) {
 		_setupEmailLock->showAnimated(std::move(oldContentCache), protectScreenshot);
 	} else {
 		_setupEmailLock->showFinished();
@@ -308,6 +318,9 @@ void MainWindow::setupSetupEmailLock() {
 void MainWindow::clearSetupEmailLock() {
 	if (!_setupEmailLock) {
 		return;
+	} else if (_passcodeLock) {
+		_setupEmailLock.destroy();
+		return;
 	}
 
 	auto oldContentCache = grabForSlideAnimation();
@@ -317,11 +330,8 @@ void MainWindow::clearSetupEmailLock() {
 		? Core::App().screenshotProtection().protectTransition(this)
 		: rpl::lifetime();
 	_setupEmailLock.destroy();
-	if (_passcodeLock) {
-		_passcodeLock->show();
-		updateControlsGeometry();
-		_passcodeLock->showAnimated(std::move(oldContentCache), protectScreenshot);
-	} else if (_intro) {
+	setProperty(Window::kContentLockedProperty, false);
+	if (_intro) {
 		_intro->show();
 		updateControlsGeometry();
 		_intro->showAnimated(std::move(oldContentCache), true, protectScreenshot);
@@ -346,6 +356,7 @@ void MainWindow::clearPasscodeLock() {
 		? Core::App().screenshotProtection().protectTransition(this)
 		: rpl::lifetime();
 	_passcodeLock.destroy();
+	setProperty(Window::kContentLockedProperty, bool(_setupEmailLock));
 	if (_setupEmailLock) {
 		_setupEmailLock->show();
 		updateControlsGeometry();
@@ -609,6 +620,9 @@ bool MainWindow::closeLayerByBackButton() {
 bool MainWindow::showMediaPreview(
 		Data::FileOrigin origin,
 		not_null<DocumentData*> document) {
+	if (_passcodeLock || _setupEmailLock) {
+		return false;
+	}
 	const auto media = document->activeMediaView();
 	const auto preview = Data::VideoPreviewState(media.get());
 	if (!document->sticker()
@@ -629,6 +643,9 @@ bool MainWindow::showMediaPreview(
 bool MainWindow::showMediaPreview(
 		Data::FileOrigin origin,
 		not_null<PhotoData*> photo) {
+	if (_passcodeLock || _setupEmailLock) {
+		return false;
+	}
 	if (!_mediaPreview) {
 		_mediaPreview.create(bodyWidget(), sessionController());
 		updateControlsGeometry();

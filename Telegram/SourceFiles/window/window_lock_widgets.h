@@ -30,6 +30,8 @@ class Session;
 
 namespace Window {
 
+inline constexpr auto kContentLockedProperty = "AstraGramContentLocked";
+
 class Controller;
 class SlideAnimation;
 
