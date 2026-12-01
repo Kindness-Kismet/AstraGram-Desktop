@@ -67,6 +67,8 @@ private:
 	std::unique_ptr<QAbstractNativeEventFilter> _windowFilter;
 	std::unique_ptr<WindowMaterial::Platform::Backend> _backdropBackend;
 	bool _nativeBackdrop = false;
+	bool _fullScreenBackdrop = false;
+	rpl::lifetime _materialLifetime;
 
 };
 

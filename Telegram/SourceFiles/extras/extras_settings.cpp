@@ -1305,6 +1305,14 @@ void ExtrasSettings::setMediaViewerInWindow(bool val) {
 	save();
 }
 
+void ExtrasSettings::setMediaViewerWheelZoom(bool val) {
+	if (_mediaViewerWheelZoom == val) {
+		return;
+	}
+	_mediaViewerWheelZoom = val;
+	save();
+}
+
 void ExtrasSettings::setShowPeerId(PeerIdDisplay val) {
 	if (_showPeerId.current() == val) return;
 	_showPeerId = val;
@@ -1560,6 +1568,7 @@ void to_json(nlohmann::json &j, const ExtrasSettings &s) {
 		{"useQuickForwardMenu", s._useQuickForwardMenu.current()},
 		{"sendForwardFirst", s._sendForwardFirst.current()},
 		{"mediaViewerInWindow", s._mediaViewerInWindow.current()},
+		{"mediaViewerWheelZoom", s._mediaViewerWheelZoom},
 		{"showPeerId", s._showPeerId.current()},
 		{"showMessageSeconds", s._showMessageSeconds.current()},
 		{"smoothScrolling", s._smoothScrolling.current()},
@@ -1737,6 +1746,7 @@ void from_json(const nlohmann::json &j, ExtrasSettings &s) {
 	s._useQuickForwardMenu = j.value("useQuickForwardMenu", defaults._useQuickForwardMenu.current());
 	s._sendForwardFirst = j.value("sendForwardFirst", defaults._sendForwardFirst.current());
 	s._mediaViewerInWindow = j.value("mediaViewerInWindow", defaults._mediaViewerInWindow.current());
+	s._mediaViewerWheelZoom = j.value("mediaViewerWheelZoom", defaults._mediaViewerWheelZoom);
 	s._showPeerId = j.value("showPeerId", defaults._showPeerId.current());
 	s._showMessageSeconds = j.value("showMessageSeconds", defaults._showMessageSeconds.current());
 	s._smoothScrolling = j.value("smoothScrolling", defaults._smoothScrolling.current());

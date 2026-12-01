@@ -119,6 +119,16 @@ JSON 导入导出不经过二进制解析，不能替代这项验收。
 `player.state` 另返回文件总字节数 `fileSize`、已取得的独立流式分块字节数 `cachedBytes`、完整流缓存 `fullInCache`、本地文件 `hasLocalFile`，以及普通下载的 `downloading`、`downloadedBytes`。流式分块包含从缓存读取的部分，跳转播放位置不会把跳过的内容计入进度；完整缓存不等于已经保存文件。
 `speed` 是保存的倍速，`effectiveSpeed` 直接读取当前播放流的实际倍速，无播放流时为 `null`；长按与横拖期间用后者核对临时值，松开或播放器窗口失焦后应恢复保存值。
 
+## Mini App 代理
+
+`webview.proxy [http(s)://网址|close]` 在 Windows 查询 Mini App 的本机代理入口、当前模式、连接计数、最近路由和活动隧道的待读写字节；不返回认证信息。
+独立 profile 中传网址会用正式 WebView2 和同一代理适配打开验证页面，再次传网址复用浏览器，`close` 关闭页面。
+返回 `page.loading` 只表示加载中；必须等 `page.loaded` 为 true，并核对 `page.content` 的网址、标题与实际 `lastRoute`。
+用 `settings.set proxy.*` 切换系统、HTTP、SOCKS5 和禁用模式后观察 `generation` 与新连接；显式 HTTP / SOCKS5 代理故障不得出现直连路由。
+MTProto / Web 代理不能承载普通网页，该模式下浏览器沿系统网络设置处理。
+系统代理按目标主机和端口查询，支持系统绕过列表；SOCKS 隧道不提供 URL 路径，依赖具体路径的 PAC 规则不适用。
+验证结束关闭页面、恢复临时代理设置并退出本次启动的独立实例。
+
 ## 异步任务
 
 返回 `jobId` 后通过 `job.status <id>` 查询 `running`、`succeeded` 或 `failed`。

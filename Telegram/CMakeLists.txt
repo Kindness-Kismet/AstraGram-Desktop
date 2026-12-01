@@ -30,6 +30,7 @@ get_filename_component(res_loc Resources REALPATH)
 
 include(cmake/telegram_options.cmake)
 include(cmake/extras_emoji_fonts.cmake)
+include(cmake/webview_proxy.cmake)
 if (APPLE
     OR WIN32
     OR CMAKE_SYSTEM_NAME STREQUAL "Linux")
@@ -123,6 +124,10 @@ PRIVATE
 )
 
 set(extras_files
+        extras/features/webview_proxy/webview_proxy.cpp
+        extras/features/webview_proxy/webview_proxy.h
+        extras/features/webview_proxy/webview_proxy_options_win.h
+        extras/debug/commands/webview_commands.cpp
         extras/features/secret_chats/secret_chat_crypto.cpp
         extras/features/secret_chats/secret_chat_crypto.h
         extras/features/secret_chats/secret_chat_codec.cpp
@@ -2168,8 +2173,12 @@ PRIVATE
     media/view/media_view_overlay_rhi.h
     media/view/media_view_metal_texture.h
     media/view/media_view_overlay_renderer.h
+    media/view/media_view_overlay_input.cpp
+    media/view/media_view_overlay_playback.cpp
+    media/view/media_view_overlay_render.cpp
     media/view/media_view_overlay_widget.cpp
     media/view/media_view_overlay_widget.h
+    media/view/media_view_overlay_widget_internal.h
     media/view/media_view_recognition_selection.cpp
     media/view/media_view_recognition_selection.h
     media/view/media_view_pip.cpp

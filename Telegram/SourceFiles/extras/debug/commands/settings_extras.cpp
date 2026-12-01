@@ -178,6 +178,7 @@ void addExtrasSettings(SettingsMap &entries) {
 	addSetting(entries, u"useQuickForwardMenu"_q, [&] { return settings.useQuickForwardMenu(); }, settings, &ExtrasSettings::setUseQuickForwardMenu);
 	addSetting(entries, u"sendForwardFirst"_q, [&] { return settings.sendForwardFirst(); }, settings, &ExtrasSettings::setSendForwardFirst);
 	addSetting(entries, u"mediaViewerInWindow"_q, [&] { return settings.mediaViewerInWindow(); }, settings, &ExtrasSettings::setMediaViewerInWindow);
+	addSetting(entries, u"mediaViewerWheelZoom"_q, [&] { return settings.mediaViewerWheelZoom(); }, settings, &ExtrasSettings::setMediaViewerWheelZoom);
 	addSetting(entries, u"showPeerId"_q, [&] { return settings.showPeerId(); }, settings, &ExtrasSettings::setShowPeerId);
 	addSetting(entries, u"showMessageSeconds"_q, [&] { return settings.showMessageSeconds(); }, settings, &ExtrasSettings::setShowMessageSeconds);
 	addSetting(entries, u"smoothScrolling"_q, [&] { return settings.smoothScrolling(); }, settings, &ExtrasSettings::setSmoothScrolling);

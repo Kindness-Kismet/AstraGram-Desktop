@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "intro/intro_step.h"
 
+#include "extras/features/window_material/window_material.h"
+
 #include "intro/intro_widget.h"
 #include "intro/intro_signup.h"
 #include "storage/localstorage.h"
@@ -523,7 +525,10 @@ void Step::prepareShowAnimated(Step *after) {
 		prepareCoverMask();
 	} else {
 		_fadeGeometry = after->childrenRect().united(childrenRect());
-		_fadeCache = Ui::GrabWidget(after, _fadeGeometry, st::windowBg->c);
+		_fadeCache = Ui::GrabWidget(
+			after,
+			_fadeGeometry,
+			ExtrasFeatures::WindowMaterial::surfaceColor(after, st::windowBg->c));
 	}
 }
 

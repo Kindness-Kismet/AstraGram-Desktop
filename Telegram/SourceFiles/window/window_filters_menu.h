@@ -40,6 +40,7 @@ public:
 		not_null<Ui::RpWidget*> parent,
 		not_null<SessionController*> session);
 	~FiltersMenu();
+	[[nodiscard]] bool isHidden() const { return _outer.isHidden(); }
 	void setVisible(bool visible) {
 		_outer.setVisible(visible);
 	}

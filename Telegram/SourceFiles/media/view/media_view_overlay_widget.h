@@ -993,6 +993,7 @@ private:
 	rpl::event_stream<bool> _touchbarFullscreenToggled;
 
 	int _verticalWheelDelta = 0;
+	bool _verticalWheelZoom = false;
 	float64 _pinchZoomAccumulated = 0.;
 	bool _zoomAtLimit = false;
 	bool _swipeNavigating = false;

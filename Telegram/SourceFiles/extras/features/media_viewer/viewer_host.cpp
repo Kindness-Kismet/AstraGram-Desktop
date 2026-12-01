@@ -206,6 +206,12 @@ ViewerHost::ViewerHost(
 		}
 		return base::EventFilterResult::Continue;
 	}).get());
+	ExtrasSettings::getInstance().windowMaterialChanges() | rpl::on_next([=] {
+		if (_fullScreenBackdrop) {
+			setFullScreenBackdrop(true);
+			Ui::ForceFullRepaint(_viewer);
+		}
+	}, _materialLifetime);
 }
 
 ViewerHost::~ViewerHost() {
@@ -280,21 +286,28 @@ QImage ViewerHost::grabBackdrop() const {
 }
 
 void ViewerHost::setFullScreenBackdrop(bool enabled) {
-	if (!enabled) {
+	_fullScreenBackdrop = enabled;
+	const auto mode = enabled
+		? ExtrasSettings::getInstance().windowMaterial()
+		: ::WindowMaterial::Off;
+	if (mode == ::WindowMaterial::Off) {
 		if (_backdropBackend) {
 			_backdropBackend->release();
 		}
 		_nativeBackdrop = false;
+		_viewer->setProperty("ExtrasWindowMaterialEffectiveMode", int(mode));
 		_viewer->setProperty("ExtrasWindowMaterialActive", false);
 		return;
 	}
 	if (!_backdropBackend) {
 		_backdropBackend = WindowMaterial::Platform::create(_viewer);
 	}
-	_nativeBackdrop = _backdropBackend->apply(::WindowMaterial::Acrylic, true);
+	_nativeBackdrop = _backdropBackend->apply(mode, true);
 	if (!_nativeBackdrop) {
 		_backdropBackend->release();
 	}
+	_viewer->setProperty("ExtrasWindowMaterialEffectiveMode", int(
+		_nativeBackdrop ? mode : ::WindowMaterial::Off));
 	_viewer->setProperty("ExtrasWindowMaterialActive", _nativeBackdrop);
 }
 

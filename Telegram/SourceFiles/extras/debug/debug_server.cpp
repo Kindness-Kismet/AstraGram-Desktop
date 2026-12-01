@@ -1,118 +1,283 @@
 #ifdef _DEBUG
 #include "extras/debug/debug_server.h"
 
-#include "extras/debug/debug_commands.h"
 #include "extras/debug/crash_dump.h"
+#include "extras/debug/debug_commands.h"
+#include "extras/libs/json.hpp"
+#include "platform/platform_specific.h"
 
-#include <QtNetwork/QHostAddress>
-#include <QtNetwork/QTcpServer>
-#include <QtNetwork/QTcpSocket>
+#include <QtCore/QCoreApplication>
+#include <QtCore/QPointer>
+#include <QtCore/QTimer>
+#include <QtNetwork/QLocalServer>
+#include <QtNetwork/QLocalSocket>
 
-#include <QCoreApplication>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonParseError>
+#include <cstddef>
+#include <memory>
+#include <optional>
+
+#ifdef Q_OS_WIN
+#include <windows.h>
+#include <sddl.h>
+#else
+#include <unistd.h>
+#endif
+#ifdef Q_OS_MACOS
+#include <fcntl.h>
+#include <sys/file.h>
+#include <sys/stat.h>
+#include <cerrno>
+#endif
 
 namespace ExtrasDebug {
 namespace {
 
-// 固定端口便于外部脚本直接连接；只绑回环，不对外暴露。
-constexpr auto kPort = 20100;
+using Json = nlohmann::json;
 
-std::unique_ptr<QTcpServer> Server;
+constexpr auto kRequestLimit = 2 * 1024 * 1024;
+constexpr auto kResponseLimit = 16 * 1024 * 1024;
+constexpr auto kActiveConnectionLimit = 4;
+constexpr auto kIdleTimeoutMs = 180'000;
 
-void reply(not_null<QTcpSocket*> socket, const Result &result) {
-	auto line = (result.ok ? u"OK"_q : u"ERR"_q);
-	if (!result.payload.isEmpty()) {
-		line += ' ' + result.payload;
+#ifdef Q_OS_WIN
+[[nodiscard]] QString userSid() {
+	auto token = HANDLE();
+	if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) {
+		return {};
 	}
-	line += '\n';
-	socket->write(line.toUtf8());
-	socket->flush();
-	// 一条连接执行一条指令，响应发送后再关闭连接。
-	QMetaObject::invokeMethod(socket, [socket] {
-		socket->disconnectFromHost();
-	}, Qt::QueuedConnection);
+	const auto closeToken = gsl::finally([&] { CloseHandle(token); });
+	alignas(TOKEN_USER) std::byte data[sizeof(TOKEN_USER) + SECURITY_MAX_SID_SIZE];
+	auto size = DWORD();
+	auto sid = LPWSTR();
+	if (!GetTokenInformation(token, TokenUser, data, sizeof(data), &size)
+		|| !ConvertSidToStringSidW(reinterpret_cast<TOKEN_USER*>(data)->User.Sid, &sid)) {
+		return {};
+	}
+	const auto freeSid = gsl::finally([&] { LocalFree(sid); });
+	return QString::fromWCharArray(sid);
+}
+#endif
+
+[[nodiscard]] QString endpointName() {
+#ifdef Q_OS_WIN
+	const auto sid = userSid();
+	return sid.isEmpty() ? QString() : u"AstraGram.Debug."_q + sid;
+#else
+	const auto name = u"astragram-debug-%1"_q.arg(geteuid());
+#ifdef Q_OS_MACOS
+	return u"/tmp/"_q + name + u"/control-v2.sock"_q;
+#else
+	const auto snap = qEnvironmentVariable("SNAP_INSTANCE_NAME");
+	return snap.isEmpty() ? name : u"snap."_q + snap + '.' + name;
+#endif
+#endif
 }
 
-void handleLine(not_null<QTcpSocket*> socket, const QString &line) {
-	auto parts = QStringList();
-	auto position = 0;
-	while (position < line.size()) {
-		if (line[position].isSpace()) {
-			++position;
-			continue;
-		}
-		const auto start = position;
-		if (line[position] != '"') {
-			while (position < line.size() && !line[position].isSpace()) {
-				++position;
-			}
-			parts.push_back(line.mid(start, position - start));
-			continue;
-		}
-		auto closed = false;
-		auto escaped = false;
-		while (++position < line.size()) {
-			const auto ch = line[position];
-			if (escaped) {
-				escaped = false;
-			} else if (ch == '\\') {
-				escaped = true;
-			} else if (ch == '"') {
-				++position;
-				closed = true;
-				break;
-			}
-		}
-		if (!closed || (position < line.size() && !line[position].isSpace())) {
-			reply(socket, Result::Err(u"invalid quoted argument"_q));
-			return;
-		}
-		// 引用参数采用 JSON 字符串，保留空值、换行与转义字符。
-		auto error = QJsonParseError();
-		const auto value = QJsonDocument::fromJson(
-			('[' + line.mid(start, position - start) + ']').toUtf8(), &error);
-		if (error.error != QJsonParseError::NoError) {
-			reply(socket, Result::Err(u"invalid argument escape"_q));
-			return;
-		}
-		parts.push_back(value.array().at(0).toString());
+struct Request {
+	QString command;
+	QStringList args;
+};
+
+[[nodiscard]] std::optional<Request> parseRequest(const QByteArray &line) {
+	const auto json = Json::parse(line.begin(), line.end(), nullptr, false);
+	if (!json.is_object()) {
+		return std::nullopt;
 	}
-	if (parts.isEmpty()) {
-		reply(socket, Result::Err(u"expected a command"_q));
-		return;
+	const auto command = json.find("command");
+	const auto args = json.find("args");
+	if (command == json.end() || !command->is_string()
+		|| args == json.end() || !args->is_object()) {
+		return std::nullopt;
 	}
-	const auto command = parts.takeFirst();
-	reply(socket, Execute(command, parts));
+	auto result = Request{ .command = QString::fromStdString(command->get<std::string>()) };
+	if (result.command.isEmpty() || result.command.size() > 128) {
+		return std::nullopt;
+	}
+	const auto values = args->find("values");
+	if (values == args->end()) {
+		return args->empty() ? std::make_optional(result) : std::nullopt;
+	} else if (!values->is_array() || args->size() != 1) {
+		return std::nullopt;
+	}
+	for (const auto &arg : *values) {
+		if (!arg.is_string()) {
+			return std::nullopt;
+		}
+		result.args.push_back(QString::fromStdString(arg.get<std::string>()));
+	}
+	return result;
 }
 
-void setupConnection(not_null<QTcpSocket*> socket) {
-	struct Input {
-		QByteArray bytes;
-		bool handled = false;
+[[nodiscard]] QByteArray reply(const QString &command, const Result &result) {
+	const auto name = command.toStdString();
+	const auto errorReply = [&](std::string error) {
+		return Json{
+			{ "ok", false }, { "command", name },
+			{ "error", std::move(error) }, { "exit_code", 1 },
+		}.dump();
 	};
-	const auto input = std::make_shared<Input>();
-	const auto consume = [=] {
-		if (input->handled) {
-			return;
+	auto output = [&] {
+		auto payload = result.payload.toStdString();
+		if (!result.ok) {
+			return errorReply(std::move(payload));
 		}
-		input->bytes.append(socket->readAll());
-		const auto end = input->bytes.indexOf('\n');
-		if (end < 0) {
-			return;
+		auto value = Json::parse(payload, nullptr, false);
+		if (value.is_discarded()) {
+			value = payload.empty() ? Json(nullptr) : Json(std::move(payload));
 		}
-		// 收齐整行后再解码，UTF-8 字符可能跨 TCP 分包。
-		input->handled = true;
-		handleLine(socket, QString::fromUtf8(input->bytes.constData(), end));
-	};
-	QObject::connect(socket, &QTcpSocket::readyRead, socket, consume);
-	QObject::connect(socket, &QTcpSocket::disconnected,
-		socket, &QObject::deleteLater);
-	if (socket->bytesAvailable()) {
-		consume();
+		return Json{
+			{ "ok", true }, { "command", name }, { "result", std::move(value) },
+		}.dump();
+	}();
+	if (output.size() >= kResponseLimit) {
+		output = errorReply("Debug response exceeds the size limit.");
 	}
+	return QByteArray(output.data(), qsizetype(output.size())) + '\n';
 }
+
+class Connection final : public QObject {
+public:
+	Connection(not_null<QLocalServer*> server, not_null<QLocalSocket*> socket)
+	: QObject(server.get())
+	, _socket(socket) {
+		_socket->setParent(this);
+		_socket->setReadBufferSize(kRequestLimit);
+		_idle.setSingleShot(true);
+		_idle.setInterval(kIdleTimeoutMs);
+		connect(&_idle, &QTimer::timeout, _socket.get(), &QLocalSocket::abort);
+		connect(_socket.get(), &QLocalSocket::readyRead, this, [=] { consume(); });
+		connect(_socket.get(), &QLocalSocket::bytesWritten, this, [=] { consume(); }, Qt::QueuedConnection);
+		connect(_socket.get(), &QLocalSocket::disconnected, this, [=] {
+			if (!_executing) {
+				finish();
+			}
+		});
+		_idle.start();
+		QTimer::singleShot(0, this, [this] { consume(); });
+	}
+
+private:
+	void consume() {
+		if (_executing || _closing || _socket->bytesToWrite()) {
+			return;
+		}
+		const auto readLine = _socket->canReadLine();
+		if (!readLine && _socket->bytesAvailable() < kRequestLimit) {
+			return;
+		}
+		_idle.stop();
+		_executing = true;
+		const auto request = readLine
+			? parseRequest(_socket->readLine(kRequestLimit + 1))
+			: std::nullopt;
+		const auto weak = QPointer<Connection>(this);
+		auto result = request
+			? Execute(request->command, request->args)
+			: Result::Err(readLine ? u"Invalid debug request."_q : u"Debug request exceeds the size limit."_q);
+		if (!weak) {
+			return;
+		}
+		_executing = false;
+		_afterReply = std::move(result.afterReply);
+		_closing = !request || bool(_afterReply);
+		if (_socket->state() != QLocalSocket::ConnectedState) {
+			finish();
+			return;
+		}
+		_idle.start();
+		if (_socket->write(reply(request ? request->command : QString(), result)) < 0) {
+			_socket->abort();
+			return;
+		}
+		_socket->flush();
+		if (_closing) {
+			_socket->disconnectFromServer();
+		}
+	}
+
+	void finish() {
+		_closing = true;
+		if (_afterReply) {
+			crl::on_main(std::move(_afterReply));
+		}
+		deleteLater();
+	}
+
+	const not_null<QLocalSocket*> _socket;
+	QTimer _idle;
+	Fn<void()> _afterReply;
+	bool _executing = false;
+	bool _closing = false;
+};
+
+class LocalServer final : public QLocalServer {
+public:
+#ifdef Q_OS_MACOS
+	~LocalServer() override {
+		close();
+		if (_endpointLock >= 0) {
+			::close(_endpointLock);
+		}
+	}
+
+	[[nodiscard]] bool prepareEndpoint(const QString &name) {
+		const auto directory = name.left(name.lastIndexOf('/')).toLatin1();
+		if (::mkdir(directory.constData(), 0700) != 0 && errno != EEXIST) {
+			return false;
+		}
+		struct stat info = {};
+		if (::lstat(directory.constData(), &info) != 0
+			|| !S_ISDIR(info.st_mode)
+			|| info.st_uid != geteuid()
+			|| (info.st_mode & 0777) != 0700) {
+			return false;
+		}
+		const auto lockPath = directory + "/control-v2.lock";
+		// 持锁到监听关闭；锁文件不删除，所有进程锁定同一个 inode。
+		_endpointLock = ::open(lockPath.constData(),
+			O_RDWR | O_CREAT | O_CLOEXEC | O_NOFOLLOW | O_NONBLOCK,
+			0600);
+		if (_endpointLock < 0
+			|| ::fstat(_endpointLock, &info) != 0
+			|| !S_ISREG(info.st_mode)
+			|| info.st_uid != geteuid()
+			|| (info.st_mode & 0777) != 0600
+			|| ::flock(_endpointLock, LOCK_EX | LOCK_NB) != 0) {
+			return false;
+		}
+		if (::lstat(name.toLatin1().constData(), &info) != 0) {
+			return errno == ENOENT;
+		}
+		return S_ISSOCK(info.st_mode)
+			&& info.st_uid == geteuid()
+			&& removeServer(name);
+	}
+#endif // Q_OS_MACOS
+
+	void acceptConnections() {
+		while (const auto socket = nextPendingConnection()) {
+			if (_activeConnections >= kActiveConnectionLimit
+				|| !::Platform::LocalSocketPeerAllowed(socket->socketDescriptor())) {
+				socket->abort();
+				socket->deleteLater();
+				continue;
+			}
+			++_activeConnections;
+			const auto connection = new Connection(this, socket);
+			connect(connection, &QObject::destroyed, this, [this] {
+				--_activeConnections;
+			});
+		}
+	}
+
+private:
+	int _activeConnections = 0;
+#ifdef Q_OS_MACOS
+	int _endpointLock = -1;
+#endif // Q_OS_MACOS
+};
+
+std::unique_ptr<LocalServer> Server;
 
 } // namespace
 
@@ -121,35 +286,42 @@ void StartServer() {
 		return;
 	}
 	InstallCrashHandler();
-	auto server = std::make_unique<QTcpServer>();
-	if (!server->listen(QHostAddress::LocalHost, kPort)) {
-		LOG(("Debug server: cannot listen on %1: %2"
-			).arg(kPort
-			).arg(server->errorString()));
+	const auto name = endpointName();
+	if (name.isEmpty()) {
+		LOG(("Debug server: cannot determine a secure local endpoint."));
+		return;
+	}
+	auto server = std::make_unique<LocalServer>();
+#ifdef Q_OS_MACOS
+	if (!server->prepareEndpoint(name)) {
+		LOG(("Debug server: cannot lock or prepare the local endpoint."));
+		return;
+	}
+#endif
+#if defined Q_OS_LINUX
+	server->setSocketOptions(QLocalServer::AbstractNamespaceOption);
+#else
+	// Qt 在 Windows 上同时设置 PIPE_REJECT_REMOTE_CLIENTS。
+	server->setSocketOptions(QLocalServer::UserAccessOption);
+#endif
+	server->setListenBacklogSize(8);
+	server->setMaxPendingConnections(kActiveConnectionLimit);
+	if (!server->listen(name)) {
+		LOG(("Debug server: cannot listen on local IPC: %1").arg(server->errorString()));
 		return;
 	}
 	const auto raw = server.get();
-	QObject::connect(raw, &QTcpServer::newConnection, raw, [=] {
-		while (const auto socket = raw->nextPendingConnection()) {
-			setupConnection(socket);
-		}
-	});
+	QObject::connect(raw, &QLocalServer::newConnection, raw, &LocalServer::acceptConnections);
 	Server = std::move(server);
-	// 静态持有的服务端在 QApplication 析构前释放。
-	QObject::connect(
-		qApp,
-		&QCoreApplication::aboutToQuit,
-		qApp,
-		[] { Server = nullptr; });
-	LOG(("Debug server: listening on 127.0.0.1:%1").arg(kPort));
+	QTimer::singleShot(0, raw, &LocalServer::acceptConnections);
+	QObject::connect(qApp, &QCoreApplication::aboutToQuit, qApp, [] {
+		Server.reset();
+	});
+	LOG(("Debug server: listening on local IPC."));
 }
 
-void StopServer() {
-	Server = nullptr;
-}
-
-int ServerPort() {
-	return Server ? kPort : 0;
+QString ServerInstanceId() {
+	return Server ? Server->serverName() : QString();
 }
 
 } // namespace ExtrasDebug

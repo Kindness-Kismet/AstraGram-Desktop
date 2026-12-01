@@ -1,7 +1,11 @@
-- Changed the update package format; if you are upgrading from a version that uses the old format, **download and install this release manually once from the [Releases page](https://github.com/Kindness-Kismet/AstraGram-Desktop/releases/latest)** to continue receiving automatic updates
-- Fixed an issue with hover feedback in the light theme that previously caused settings rows to briefly show their hover color before turning white
+- Added a media viewer wheel setting, so you can now choose whether scrolling switches media or zooms, with Ctrl+wheel performing the other action
+- Improved window materials, which now apply to login and lock screens, export and Telegram Passport windows, and full-screen media
+- Fixed an issue with the passcode lock that previously allowed the folder sidebar or media previews to remain visible on the lock screen
+- Added proxy support for Mini Apps on Windows, so you can now use the HTTP or SOCKS5 proxy selected in AstraGram, including authentication, and switch proxies without losing the browser's login data
 
 ---
 
-- 调整了更新包格式，使用旧更新格式的版本升级时，**需要从 [Releases 页面](https://github.com/Kindness-Kismet/AstraGram-Desktop/releases/latest)手动下载并安装本版本一次**，之后即可继续使用自动更新
-- 修复了关于浅色主题悬停反馈的错误，该问题曾导致设置项短暂显示悬停颜色后变为白色
+- 新增了媒体查看器滚轮设置，现在可以选择滚轮切换媒体或缩放，并通过 Ctrl + 滚轮执行另一种操作
+- 对窗口材质进行了改善，这使得登录页、锁屏页、导出窗口、Telegram Passport 窗口和全屏媒体都能应用所选材质
+- 修复了关于密码锁的错误，该问题曾导致聊天分组侧栏或媒体预览仍在锁屏界面显示
+- 新增了 Windows 小程序代理支持，现在可以使用 AstraGram 中选择的 HTTP 或 SOCKS5 代理及其账号密码，并在切换代理时保留浏览器登录数据

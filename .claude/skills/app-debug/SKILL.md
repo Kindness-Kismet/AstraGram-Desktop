@@ -11,7 +11,7 @@ description: 调试 AstraGram 开发版，验证页面、控件和业务，维�
 
 - 使用本仓库 Debug 产物，核对源码根、实际可执行路径、当前 profile、账号和选定窗口。
 - 模拟数据通过专门入口构造，真实账号的发送、上传、加入、通话等动作按用户明确授权范围执行。
-- 普通查询可能自动启动开发版。先查本地帮助；需要运行时显式以 `app.start --no-focus` 建立目标实例。
+- 查询和界面指令只连接已运行的开发版。先查本地帮助；需要启动时显式使用 `app.start --no-focus`。
 
 ## 按任务阅读指南
 
@@ -24,7 +24,7 @@ description: 调试 AstraGram 开发版，验证页面、控件和业务，维�
 | 动画速度、过渡采样与截图配合 | [动画观察](guides/animations.md) |
 | 主窗口、菜单、通知、系统材质和高清截图 | [截图](guides/screenshot.md) |
 | 官方业务、账号、隐私、快捷动作 | [官方业务](guides/official.md) |
-| 下载、附件、编辑器、动态草稿、播放器与异步任务 | [业务指令](guides/business.md) |
+| 下载、附件、编辑器、动态草稿、播放器、Mini App 代理与异步任务 | [业务指令](guides/business.md) |
 | 消息、通知、聊天与离线缓存 | [会话与消息](guides/session.md) |
 | 加密握手、文字、附件、已读、删除与恢复 | [加密对话](guides/secret_chats.md) |
 | 独立模拟配置、固定场景、样本与对话框 | [模拟模式](guides/simulation.md) |
@@ -53,9 +53,9 @@ description: 调试 AstraGram 开发版，验证页面、控件和业务，维�
 
 ## 命令与结果
 
-服务端每条连接处理一行指令，返回 `OK` 加可选数据或 `ERR 原因`；CLI 输出实际 payload，生命周期命令另有文本输出。不能假设所有命令都有统一的 JSON 包装。
+客户端通过本机 IPC 连接开发版，核对 OS 对端进程及 `app.status` 后发送命令。请求和应答均为 LF 结束的 UTF-8 JSON 对象；端点、身份和超时见[运行控制](guides/runtime.md#本机调试传输)。
 
-`+` 命令链先完整解析，再顺序执行，失败停止。CLI 的本地锁保护单次服务端请求；同一实例仍由调用方串行调度，不把命令链当作跨进程原子事务。
+CLI 每次调用向 stdout 输出一个 JSON。单条成功为 `ok: true`、`command` 和实际 `result`；失败为 `ok: false`、`error` 和 `exit_code`。用 `+` 串联时先验证整组参数和目标，绑定同一连接后按顺序执行，输出 `steps`；失败时额外返回 `failed_index` 并停止后续动作。启动放首段，退出或安装更新放末段。
 
 ## 完成与维护
 

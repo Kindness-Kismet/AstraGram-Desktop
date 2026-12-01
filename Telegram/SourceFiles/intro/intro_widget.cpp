@@ -6,6 +6,8 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "intro/intro_widget.h"
+
+#include "extras/features/window_material/window_material.h"
 #include "window/window_animation_snapshot.h"
 
 #include "intro/intro_phone.h"
@@ -105,6 +107,7 @@ Widget::Widget(
 		this,
 		account,
 		rpl::single(true))) {
+	ExtrasFeatures::WindowMaterial::watchSurface(this);
 	_settings->entity()->setTextTransform(Ui::RoundButtonTextTransform::ToUpper);
 	controller->setDefaultFloatPlayerDelegate(floatPlayerDelegate());
 
@@ -838,7 +841,9 @@ void Widget::paintEvent(QPaintEvent *e) {
 		_showAnimation->paintContents(p);
 		return;
 	}
-	p.fillRect(e->rect(), st::windowBg);
+	p.fillRect(e->rect(), ExtrasFeatures::WindowMaterial::surfaceColor(
+		this,
+		st::windowBg->c));
 }
 
 void Widget::resizeEvent(QResizeEvent *e) {

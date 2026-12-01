@@ -1,6 +1,6 @@
 #include "crash_dump.h"
 
-#ifdef _DEBUG
+#if defined(_DEBUG) && defined(_WIN32)
 
 #include <windows.h>
 #include <dbghelp.h>
@@ -140,4 +140,4 @@ void InstallCrashHandler() {
 
 } // namespace ExtrasDebug
 
-#endif // _DEBUG
+#endif // _DEBUG && _WIN32

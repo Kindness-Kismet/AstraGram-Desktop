@@ -6,6 +6,8 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "window/window_lock_widgets.h"
+
+#include "extras/features/window_material/window_material.h"
 #include "window/window_animation_snapshot.h"
 
 #include "base/platform/base_platform_info.h"
@@ -68,6 +70,7 @@ PasscodeAttempt TryPasscode(
 LockWidget::LockWidget(QWidget *parent, not_null<Controller*> window)
 : RpWidget(parent)
 , _window(window) {
+	ExtrasFeatures::WindowMaterial::watchSurface(this);
 	show();
 }
 
@@ -125,7 +128,9 @@ void LockWidget::paintEvent(QPaintEvent *e) {
 }
 
 void LockWidget::paintContent(QPainter &p) {
-	p.fillRect(rect(), st::windowBg);
+	p.fillRect(rect(), ExtrasFeatures::WindowMaterial::surfaceColor(
+		this,
+		st::windowBg->c));
 }
 
 PasscodeLockWidget::PasscodeLockWidget(

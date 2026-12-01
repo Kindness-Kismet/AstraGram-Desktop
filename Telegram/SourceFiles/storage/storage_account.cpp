@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "storage/storage_account.h"
 #include "extras/data/download_file_index.h"
+#include "extras/features/webview_proxy/webview_proxy.h"
 #include "main/main_domain.h"
 
 #include "storage/localstorage.h"
@@ -3637,6 +3638,7 @@ Webview::StorageId Account::resolveStorageIdBots() {
 			? (BaseGlobalPath() + u"webview"_q)
 			: (_databasePath + u"wvbots"_q);
 	}
+	ExtrasWebviewProxy::prepareStorage(_webviewStorageIdBots.path);
 	return _webviewStorageIdBots;
 }
 

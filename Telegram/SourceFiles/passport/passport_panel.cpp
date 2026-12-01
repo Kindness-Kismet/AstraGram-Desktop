@@ -7,6 +7,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "passport/passport_panel.h"
 #include "extras/features/streamer_mode/streamer_mode.h"
+#include "extras/features/window_material/window_material.h"
 #include "data/data_user.h"
 #include "main/main_session.h"
 
@@ -30,6 +31,7 @@ Panel::Panel(not_null<PanelController*> controller)
 		_widget.get(), controller->bot()->session().userId().bare, _widget->lifetime());
 	_widget->setTitle(tr::lng_passport_title());
 	_widget->setInnerSize(st::passportPanelSize);
+	ExtrasFeatures::WindowMaterial::attachPanel(_widget.get());
 
 	_widget->closeRequests(
 	) | rpl::on_next([=] {

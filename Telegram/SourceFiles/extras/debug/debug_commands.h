@@ -8,12 +8,13 @@ namespace ExtrasDebug {
 struct Result {
 	bool ok = false;
 	QString payload;
+	Fn<void()> afterReply;
 
-	[[nodiscard]] static Result Ok(QString payload = QString()) {
-		return { true, std::move(payload) };
+	[[nodiscard]] static Result Ok(QString payload = {}, Fn<void()> afterReply = {}) {
+		return { true, std::move(payload), std::move(afterReply) };
 	}
 	[[nodiscard]] static Result Err(QString reason) {
-		return { false, std::move(reason) };
+		return { false, std::move(reason), {} };
 	}
 };
 

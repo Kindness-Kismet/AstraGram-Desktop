@@ -6,6 +6,8 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "window/window_setup_email.h"
+
+#include "extras/features/window_material/window_material.h"
 #include "window/window_animation_snapshot.h"
 
 #include "api/api_cloud_password.h"
@@ -439,6 +441,7 @@ SetupEmailConfirmWidget::SetupEmailConfirmWidget(
 , _emailPattern(emailPattern)
 , _backButton(this, st::introBackButton)
 , _layout(this) {
+	ExtrasFeatures::WindowMaterial::watchSurface(this);
 	auto icon = CreateEmailIcon(_layout);
 	_iconAnimate = std::move(icon.animate);
 	_layout->add(std::move(icon.widget));
@@ -531,7 +534,9 @@ void SetupEmailConfirmWidget::paintEvent(QPaintEvent *e) {
 		return;
 	}
 
-	p.fillRect(rect(), st::windowBg);
+	p.fillRect(rect(), ExtrasFeatures::WindowMaterial::surfaceColor(
+		this,
+		st::windowBg->c));
 }
 
 void SetupEmailConfirmWidget::showAnimated(QPixmap oldContentCache) {
