@@ -24,7 +24,7 @@ description: 调试 AstraGram 开发版，验证页面、控件和业务，维�
 | 动画速度、过渡采样与截图配合 | [动画观察](guides/animations.md) |
 | 主窗口、菜单、通知、系统材质和高清截图 | [截图](guides/screenshot.md) |
 | 官方业务、账号、隐私、快捷动作 | [官方业务](guides/official.md) |
-| 下载、附件、编辑器、动态草稿、播放器与异步任务 | [业务指令](guides/business.md) |
+| 下载、附件、编辑器、动态草稿、播放器、Mini App 代理与异步任务 | [业务指令](guides/business.md) |
 | 消息、通知、聊天与离线缓存 | [会话与消息](guides/session.md) |
 | 加密握手、文字、附件、已读、删除与恢复 | [加密对话](guides/secret_chats.md) |
 | 独立模拟配置、固定场景、样本与对话框 | [模拟模式](guides/simulation.md) |

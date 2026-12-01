@@ -1,0 +1,25 @@
+# 官方子模块保持只读，生成带应用代理入口的 Windows 编译单元。
+if (NOT WIN32)
+    return()
+endif()
+
+set(webview_proxy_original "${CMAKE_CURRENT_SOURCE_DIR}/lib_webview/webview/platform/win/webview_windows_edge_chromium.cpp")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${webview_proxy_original}")
+file(READ "${webview_proxy_original}" webview_proxy_source)
+set(webview_proxy_anchor "const auto wpath = ToWide(config.userDataPath);")
+string(REGEX MATCHALL "const auto wpath = ToWide\\(config.userDataPath\\)" webview_proxy_matches "${webview_proxy_source}")
+list(LENGTH webview_proxy_matches webview_proxy_match_count)
+if (NOT webview_proxy_match_count EQUAL 1)
+    message(FATAL_ERROR "WebView proxy adapter: upstream initialization anchor changed.")
+endif()
+string(REPLACE "${webview_proxy_anchor}"
+    "if (!ExtrasWebviewProxy::applyOptions(options.get(), config.userDataPath)) {\n\t\treturn;\n\t}\n\t${webview_proxy_anchor}"
+    webview_proxy_source "${webview_proxy_source}")
+string(PREPEND webview_proxy_source "#include \"extras/features/webview_proxy/webview_proxy_options_win.h\"\n")
+set(webview_proxy_generated "${CMAKE_CURRENT_BINARY_DIR}/gen/webview_proxy_edge_chromium.cpp")
+file(CONFIGURE OUTPUT "${webview_proxy_generated}" CONTENT "${webview_proxy_source}" @ONLY)
+get_target_property(webview_proxy_sources lib_webview SOURCES)
+list(REMOVE_ITEM webview_proxy_sources "${webview_proxy_original}")
+set_property(TARGET lib_webview PROPERTY SOURCES "${webview_proxy_sources}")
+target_sources(lib_webview PRIVATE "${webview_proxy_generated}")
+target_include_directories(lib_webview PRIVATE "${src_loc}")

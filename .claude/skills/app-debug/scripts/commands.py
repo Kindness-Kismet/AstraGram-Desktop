@@ -7,6 +7,7 @@ from pathlib import Path
 BOOLEAN_CHOICES = ("true", "false")
 
 GENERIC_COMMANDS = {
+    "webview.proxy": "查询 Windows Mini App 代理路由；独立配置可加载或关闭验证页面：[http(s)://网址|close]，随后查询实际加载结果",
     "message.send-formatted": "向已授权测试对话发送整段引用或代码：<peerId> <quote|collapsed-quote|code> <textFile>；保留草稿",
     "message.forward": "沿正式接口转发已加载的测试消息：<sourcePeerId> <messageId> <destinationPeerId>；保留草稿",
     "saved.state": "查询指定来源的收藏计数，未知时发起加载：<sourcePeerId>",

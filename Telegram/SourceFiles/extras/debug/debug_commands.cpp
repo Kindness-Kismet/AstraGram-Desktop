@@ -60,6 +60,7 @@ namespace {
 		auto all = Commands::HandlerMap{};
 		for (const auto *part : {
 			&Commands::AppHandlers(),
+			&Commands::webviewHandlers(),
 			&Commands::SessionHandlers(),
 			&Commands::cacheHandlers(),
 			&Commands::simulationHandlers(),
