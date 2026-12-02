@@ -110,6 +110,9 @@ void ToggleSavedGif(
 	if (saved && !document->isGifv()) {
 		return;
 	}
+	if (!saved && !document->owner().stickers().removeSavedGif(document)) {
+		return;
+	}
 	auto done = [=] {
 		if (saved) {
 			document->owner().stickers().addSavedGif(show, document);
