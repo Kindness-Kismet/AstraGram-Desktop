@@ -2869,6 +2869,15 @@ void HistoryItem::applyStreamedDraftFinish(const MTPDmessage &data) {
 	}
 }
 
+void HistoryItem::updateSentDate(TimeId date) {
+	if (!isRegular() || _date == date) {
+		return;
+	}
+	_date = date;
+	_history->owner().notifyItemDateChange(this);
+	_history->updateChatListMessageDate(this);
+}
+
 void HistoryItem::applySentMessage(const MTPDmessage &data) {
 	if (_isServiceMessage) {
 		return;
@@ -2919,6 +2928,7 @@ void HistoryItem::applySentMessage(const MTPDmessage &data) {
 		});
 	}
 	setPostAuthor(data.vpost_author().value_or_empty());
+	updateSentDate(data.vdate().v);
 	contributeToSlowmode(data.vdate().v);
 	if (isRegular() && wasTypes) {
 		// addToSharedMediaIndex() below writes the message's current
@@ -2997,6 +3007,7 @@ void HistoryItem::applySentMessage(
 		(existingRichPage && existingRichPage->page)
 			? existingRichPage->fullPage
 			: nullptr);
+	updateSentDate(data.vdate().v);
 	contributeToSlowmode(data.vdate().v);
 	if (!wasAlready) {
 		addToSharedMediaIndex();
@@ -3456,11 +3467,16 @@ void HistoryItem::updateLocalState(TimeId date, bool sending, bool failed, bool 
 	if (_flags == flags && _date == date && _localTtl == ttl) {
 		return;
 	}
+	const auto dateChanged = (_date != date);
 	_flags = flags;
 	_date = date;
 	_localTtl = ttl;
-	_history->owner().notifyItemDataChange(this);
-	_history->owner().requestItemResize(this);
+	if (dateChanged) {
+		_history->owner().notifyItemDateChange(this);
+	} else {
+		_history->owner().notifyItemDataChange(this);
+		_history->owner().requestItemResize(this);
+	}
 	_history->owner().requestItemRepaint(this);
 }
 

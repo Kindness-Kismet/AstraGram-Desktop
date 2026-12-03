@@ -304,8 +304,13 @@ using json = nlohmann::json;
 			const auto highlight = list
 				? list->debugItemHighlight(view)
 				: Ui::ChatPaintHighlight();
+			const auto badge = view->Get<HistoryView::DateBadge>();
 			rows.push_back({
 				{ "id", view->data()->id.bare },
+				{ "date", view->data()->date() },
+				{ "viewDate", view->dateTime().toSecsSinceEpoch() },
+				{ "dateBadge", badge ? badge->text.toStdString() : "" },
+				{ "attachedToPrevious", view->isAttachedToPrevious() },
 				{ "y", y }, { "top", top },
 				{ "revealProgress", reveal.progress },
 				{ "revealShift", reveal.shift },

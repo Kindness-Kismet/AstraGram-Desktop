@@ -2350,6 +2350,14 @@ rpl::producer<not_null<const HistoryItem*>> Session::itemViewRefreshRequest() co
 	return _itemViewRefreshRequest.events();
 }
 
+void Session::notifyItemDateChange(not_null<HistoryItem*> item) {
+	enumerateItemViews(item, [](not_null<ViewElement*> view) {
+		view->refreshDataDate();
+	});
+	notifyItemDataChange(item);
+	requestItemResize(item);
+}
+
 void Session::notifyItemDataChange(not_null<HistoryItem*> item) {
 	_itemDataChanges.fire_copy(item);
 }

@@ -71,6 +71,7 @@ nlohmann::json describeMessage(not_null<HistoryItem*> item) {
 	return {
 		{ "peerId", item->history()->peer->id.value },
 		{ "messageId", item->id.bare },
+		{ "date", item->date() },
 		{ "senderId", item->from()->id.value },
 		{ "groupId", item->groupId().value },
 		{ "photoId", photo ? photo->id : uint64(0) },

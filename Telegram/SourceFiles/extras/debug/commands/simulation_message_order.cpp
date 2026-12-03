@@ -30,6 +30,7 @@ struct MessageOrderSample {
 	TimeId incomingDate = 0;
 	QString localKind;
 	QString incomingKind;
+	bool shortReceipt = false;
 	MTPMessage localMessage;
 	MTPMessage incomingMessage;
 	bool localAdded = false;
@@ -123,6 +124,9 @@ base::weak_ptr<MessageOrderState> OrderState;
 		{ "confirmedId", state.confirmedId.bare },
 		{ "localDate", state.localDate },
 		{ "incomingDate", state.incomingDate },
+		{ "confirmedDate", state.localMessage.c_message().vdate().v },
+		{ "receipt", state.shortReceipt ? "short" : "full" },
+		{ "chatListDate", session->data().history(state.peerId)->chatListTimeId() },
 		{ "localKind", state.localKind.toStdString() },
 		{ "incomingKind", state.incomingKind.toStdString() },
 		{ "confirmed", state.confirmed },
@@ -134,12 +138,11 @@ base::weak_ptr<MessageOrderState> OrderState;
 Result prepareOrder(
 		not_null<Main::Session*> session,
 		const QStringList &args) {
-	if ((args.size() != 4 && args.size() != 6)
+	if (args.size() < 4 || args.size() % 2
 		|| !validKind(args[1])
 		|| !validKind(args[2])
-		|| (args[3] != u"before"_q && args[3] != u"same"_q && args[3] != u"after"_q)
-		|| (args.size() == 6 && args[4] != u"--with"_q)) {
-		return Result::Err(u"usage: simulation.message-order prepare <text|long|sticker|photo|file> <text|long|sticker|photo|file> <before|same|after> [--with caseId]"_q);
+		|| (args[3] != u"before"_q && args[3] != u"same"_q && args[3] != u"after"_q)) {
+		return Result::Err(u"usage: simulation.message-order prepare <text|long|sticker|photo|file> <text|long|sticker|photo|file> <before|same|after> [--with caseId] [--date unix] [--receipt full|short] [--confirm-delay seconds]"_q);
 	}
 	const auto peer = simulationPeer(session, u"group"_q);
 	const auto sender = simulationPeer(session, u"private"_q);
@@ -153,19 +156,38 @@ Result prepareOrder(
 		OrderState = base::make_weak(states);
 	}
 	auto date = std::max(base::unixtime::now(), states->lastDate + 3);
-	if (args.size() == 6) {
+	auto shortReceipt = false;
+	auto confirmDelay = 1;
+	for (auto index = 4; index < args.size(); index += 2) {
+		const auto &option = args[index];
+		const auto &value = args[index + 1];
+		if (option == u"--receipt"_q) {
+			if (value != u"full"_q && value != u"short"_q) {
+				return Result::Err(u"receipt must be full or short"_q);
+			}
+			shortReceipt = (value == u"short"_q);
+			continue;
+		}
 		auto ok = false;
-		const auto caseId = args[5].toInt(&ok);
-		if (!ok || caseId <= 0) {
-			return Result::Err(u"caseId must be a positive integer"_q);
+		const auto number = value.toInt(&ok);
+		if (!ok) {
+			return Result::Err(u"expected an integer option value"_q);
 		}
-		const auto i = states->samples.find(caseId);
-		if (i == states->samples.end()) {
-			return Result::Err(u"unknown message order caseId"_q);
+		if (option == u"--with"_q) {
+			const auto i = states->samples.find(number);
+			if (i == states->samples.end()) {
+				return Result::Err(u"unknown message order caseId"_q);
+			}
+			date = i->second.incomingDate;
+		} else if (option == u"--date"_q && number > 1 && number < 2000000000) {
+			date = number;
+		} else if (option == u"--confirm-delay"_q && number >= 0 && number <= 86400) {
+			confirmDelay = number;
+		} else {
+			return Result::Err(u"unknown option or value out of range"_q);
 		}
-		date = i->second.incomingDate;
 	}
-	states->lastDate = std::max(states->lastDate, date);
+	states->lastDate = std::max(states->lastDate, date + std::max(1, confirmDelay));
 	auto &state = states->samples[++states->lastCaseId];
 	state.caseId = states->lastCaseId;
 	state.peerId = peer->id;
@@ -176,8 +198,9 @@ Result prepareOrder(
 	state.incomingDate = date;
 	state.localKind = args[1];
 	state.incomingKind = args[2];
+	state.shortReceipt = shortReceipt;
 	state.localMessage = makeOrderMessage(peer, session->userPeerId(),
-		state.confirmedId, date + 1, state.localKind, u"并发顺序验收：我方"_q);
+		state.confirmedId, date + confirmDelay, state.localKind, u"并发顺序验收：我方"_q);
 	state.incomingMessage = makeOrderMessage(peer, sender->id,
 		state.incomingId, state.incomingDate, state.incomingKind, u"并发顺序验收：来信"_q);
 	return Result::Ok(Compact(describeOrderState(session, state)));
@@ -250,7 +273,21 @@ Result simulationMessageOrder(const QStringList &args) {
 		}
 		// 沿正式确认链路换号并登记历史索引，保留同一条消息及其视图。
 		item->setRealId(state.confirmedId);
-		item->applySentMessage(state.localMessage.c_message());
+		const auto &data = state.localMessage.c_message();
+		if (state.shortReceipt) {
+			using Flag = MTPDupdateShortSentMessage::Flag;
+			const auto receipt = MTP_updateShortSentMessage(
+				MTP_flags(Flag::f_out | (data.vmedia() ? Flag::f_media : Flag())),
+				data.vid(), MTP_int(0), MTP_int(0), data.vdate(),
+				data.vmedia() ? *data.vmedia() : MTPMessageMedia(),
+				MTPVector<MTPMessageEntity>(), MTPint());
+			item->applySentMessage(
+				qs(data.vmessage()),
+				receipt.c_updateShortSentMessage(),
+				false);
+		} else {
+			item->applySentMessage(data);
+		}
 		Ensures(session->data().message(state.peerId, state.confirmedId) == item);
 		state.confirmed = true;
 	} else {

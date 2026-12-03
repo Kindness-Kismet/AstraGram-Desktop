@@ -24,6 +24,8 @@
 #include "lang/lang_keys.h"
 #include "lang/lang_instance.h"
 #include "main/main_session.h"
+#include "history/history.h"
+#include "history/history_item.h"
 #include "settings.h"
 #include "settings/sections/settings_local_storage.h"
 #include "extras/features/secret_chats/secret_chat_manager.h"
@@ -121,15 +123,35 @@ Result simulationRemoveTopic(const QStringList &args) {
 	return Result::Ok(Compact(result));
 }
 
+Result simulationSecretDate(const QStringList &args) {
+	if (args.size() != 4) {
+		return Result::Err(u"usage: simulation.secret date <peerId> <messageId> <unix>"_q);
+	}
+	const auto item = findMessage(args[1], args[2]);
+	auto ok = false;
+	const auto date = args[3].toInt(&ok);
+	if (!item || !item->history()->peer->isSecretChat()
+		|| !ok || date <= 1 || date >= 2000000000) {
+		return Result::Err(u"expected a secret chat sample and a valid Unix date"_q);
+	}
+	item->updateLocalState(date, false, false, false, 0);
+	return Result::Ok(Compact(json{
+		{ "messageId", item->id.bare }, { "date", item->date() },
+	}));
+}
+
 Result simulationSecret(const QStringList &args) {
+	const auto session = ActiveSession();
+	if (!cDebugProfile() || !session || !isSimulationSession(session)) {
+		return Result::Err(u"an isolated simulation profile is required"_q);
+	}
+	if (!args.empty() && args.front() == u"date"_q) {
+		return simulationSecretDate(args);
+	}
 	auto ok = false;
 	const auto count = args.empty() ? 120 : args.front().toInt(&ok);
 	if (args.size() > 1 || (!args.empty() && !ok) || count < 1 || count > 2000) {
 		return Result::Err(u"usage: simulation.secret [1..2000]"_q);
-	}
-	const auto session = ActiveSession();
-	if (!cDebugProfile() || !session || !isSimulationSession(session)) {
-		return Result::Err(u"an isolated simulation profile is required"_q);
 	}
 	const auto peer = simulationPeer(session, u"private"_q);
 	const auto controller = session->tryResolveWindow();

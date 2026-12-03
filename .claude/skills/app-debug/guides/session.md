@@ -7,6 +7,7 @@
 - `cache.state [peerId]`：查询恢复的会话数、缓存命中次数、当前分组、连接状态；指定会话时附带已显示消息范围。
 - 其中 `history` 还返回 `inboxReadTillKnown`、`inboxReadTillId`、`outboxReadTillId`、`unreadCountKnown` 和 `unreadCount`。已读编号表示本地已知的接收/发送阅读进度；接收进度和未读数需结合对应的 `Known` 字段判断。
 - `cache.layout <peerId>`：只查询旧、新聊天视图的可见消息编号、纵坐标、尺寸、媒体尺寸、气泡区域 `bubble`（消息内 x、y、宽、高）、出现透明度 `opacity`（0 至 1）、入场进度 `revealProgress`、位移 `revealShift`、实际纵坐标 `visualY`、贴纸当前帧及总帧数 `stickerFrame` / `stickerFrames`（未加载为 -1）、滚动位置、首屏及缓存刷新覆盖动画；不触发排版、重绘或联网。时间为进程单调毫秒，纵坐标相对滚动区，底部可能被悬浮输入区遮挡；隐藏的相册子项不计入。
+- 每行的 `date` 与 `viewDate` 分别为消息模型和当前视图的 Unix 日期；`dateBadge` 为日期分隔文本，无分隔时为空，`attachedToPrevious` 表示与前一气泡连缀。用于核对发送确认后已有气泡的时间与跨日分隔是否同步。已存在的加密会话也支持按内部 `peerId` 查询，不要求服务器 peer 资料。
 - 新列表另返回纯换位偏移 `reorderShift`，它已计入 `revealShift` 和 `visualY`；`visualHitId` 是气泡中心按实际绘制位置命中的消息编号，无气泡时用整行中心。交叉遮挡时可能命中后绘制的另一条消息，旧视图为 0。
 - 新列表的 `animationEvents` 保留最近 256 个切片、滚动、入场启动、取消与缓存淡出事件，包含进程单调时间和滚动区域；只用于定位动画状态变化。
 - `senderId`、`outLayout`、`rightLayout` 分别返回发送者及实际气泡方向；新列表的 `highlightOpacity` 和 `highlightRange` 返回当前定位高亮透明度与文字范围。
@@ -80,7 +81,7 @@ peerId 是内部 64 位标识（高位带类型掩码，不是客户端里的 -1
 `message.forward <sourcePeerId> <messageId> <destinationPeerId>` 沿正式接口转发已加载且允许转发的消息，保留草稿；源和目标仍限定为用户授权的测试对话。
 `message.forward-reply <sourcePeerId> <messageId> <destinationPeerId> <text|--file path>` 复用正式“转发后回复”流程，仅接受当前真实账号已加载且允许转发的单条消息；回复必须为非空文字，文件严格按 UTF-8 阅读。付费目的地直接拒绝，保留目标对话原有文字和转发草稿。返回 `state: submitted` 后，用 `message.fetch` 和 `job.status` 核对两条服务器消息以及回复的 `replyToId`，不把提交当作发送成功。
 
-`message.list` / `message.fetch` 的每条消息另有 `unread`、`sending`、`failed`，分别为当前本地未读、发送中、发送失败状态；查询不发送已读。
+`message.list` / `message.fetch` 的每条消息另有 `date`、`unread`、`sending`、`failed`，分别为本地模型的 Unix 发送日期、未读、发送中、发送失败状态；查询不发送已读。`date` 也由 `message.inspect` 返回；服务器原始日期应另外对照回执，避免把本地值当作服务器证据。
 
 `saved.state <sourcePeerId>` 返回该来源的收藏计数；未知时发起正式加载，返回 `count: null`，稍后再查询。
 
