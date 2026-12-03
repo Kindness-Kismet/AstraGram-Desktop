@@ -39,6 +39,11 @@ enum class StickersType : uchar {
 [[nodiscard]] StickerType ThumbnailTypeFromPhotoSize(
 	const MTPPhotoSize &size);
 
+enum class SavedGifsUpdate : uchar {
+	Normal,
+	ExplicitRemoval,
+};
+
 class Stickers final {
 public:
 	explicit Stickers(not_null<Session*> owner);
@@ -75,7 +80,7 @@ public:
 	[[nodiscard]] rpl::producer<StickersType> recentUpdated() const;
 	[[nodiscard]] rpl::producer<> recentUpdated(StickersType type) const;
 	void notifySavedGifsUpdated();
-	[[nodiscard]] rpl::producer<> savedGifsUpdated() const;
+	[[nodiscard]] rpl::producer<SavedGifsUpdate> savedGifsUpdated() const;
 	void notifyStickerSetInstalled(uint64 setId);
 	[[nodiscard]] rpl::producer<uint64> stickerSetInstalled() const;
 	void notifyGifWithCaptionSent();
@@ -213,6 +218,7 @@ public:
 	void addSavedGif(
 		std::shared_ptr<ChatHelpers::Show> show,
 		not_null<DocumentData*> document);
+	[[nodiscard]] bool removeSavedGif(not_null<DocumentData*> document);
 	void checkSavedGif(not_null<HistoryItem*> item);
 
 	void applyArchivedResult(
@@ -306,7 +312,7 @@ private:
 	const not_null<Session*> _owner;
 	rpl::event_stream<StickersType> _updated;
 	rpl::event_stream<StickersType> _recentUpdated;
-	rpl::event_stream<> _savedGifsUpdated;
+	rpl::event_stream<SavedGifsUpdate> _savedGifsUpdated;
 	rpl::event_stream<uint64> _stickerSetInstalled;
 	rpl::event_stream<> _gifWithCaptionSent;
 	rpl::event_stream<uint64> _emojiSetInstalled;

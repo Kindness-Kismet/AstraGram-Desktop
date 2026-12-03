@@ -41,7 +41,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "main/main_session.h"
 #include "window/window_session_controller.h"
 #include "history/view/history_view_cursor_state.h"
-#include "storage/storage_account.h" // Account::writeSavedGifs
 #include "styles/style_chat_helpers.h"
 #include "styles/style_menu_icons.h"
 
@@ -70,9 +69,8 @@ void AddGifAction(
 	if (!document->isGifv()) {
 		return;
 	}
-	auto &data = document->owner();
-	const auto index = data.stickers().savedGifs().indexOf(document);
-	const auto saved = (index >= 0);
+	const auto &gifs = document->owner().stickers().savedGifs();
+	const auto saved = gifs.contains(document.get());
 	const auto text = (saved
 		? tr::lng_context_delete_gif
 		: tr::lng_context_save_gif)(tr::now);
@@ -85,13 +83,6 @@ void AddGifAction(
 			document,
 			Data::FileOriginSavedGifs(),
 			!saved);
-
-		const auto &data = document->owner();
-		if (saved) {
-			data.stickers().savedGifsRef().remove(index);
-			document->session().local().writeSavedGifs();
-		}
-		data.stickers().notifySavedGifsUpdated();
 	}, saved ? &icons.menuGifRemove : &icons.menuGifAdd);
 }
 
@@ -135,8 +126,8 @@ GifsListWidget::GifsListWidget(
 		[=] { sendInlineRequest(); });
 
 	session().data().stickers().savedGifsUpdated(
-	) | rpl::on_next([=] {
-		if (underMouse()) {
+	) | rpl::on_next([=](Data::SavedGifsUpdate update) {
+		if (update != Data::SavedGifsUpdate::ExplicitRemoval && underMouse()) {
 			_refreshDelayed = true;
 		} else {
 			refreshSavedGifs();

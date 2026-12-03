@@ -1,6 +1,7 @@
 # 模拟模式
 
 `simulation.secret [1..2000]` 在独立模拟配置中创建并打开加密对话样本，默认 120 条已读消息；只改内存，不握手、不发送。返回对话编号和首尾本地消息编号，可用于验证消息定位。
+`simulation.secret date <peerId> <messageId> <unix>` 沿 `updateLocalState` 更新样本日期并置为无 TTL 的已读状态；用 `cache.layout` 对照已有气泡的 `date`、`viewDate` 和日期分隔，重启模拟会话恢复。
 `simulation.cache-chats <0..10000>` 给已打开的缓存管理页注入本地统计样本，返回更新耗时和控件数量；关闭页面恢复，不写入实际缓存。
 `simulation.cache-usage <图片> <贴纸> <文档> <头像> <其它> <消息>` 注入六类占用字节数，每类范围为 0 至 1 PiB；仅允许独立模拟配置，复用正式统计更新流程，不清理或写入实际缓存。
 `simulation.cache-files <1..50000> <会话数 1..5000> [shared]` 在独立模拟配置写入真实缓存文件，交替归入图片和文档，覆盖普通与大文件缓存；每个文件 128 字节，会话数不得超过文件数。返回异步任务，用 `job.status` 等待写入完成，再用 `cache.media-stats` 和 `cache.media-clear` 验证；`shared` 将每个文件同时归属模拟收藏夹。样本只清理独立配置，结束后恢复原开发配置。
@@ -172,13 +173,15 @@ simulation.widget state + screenshot.take
 配合 `cache.layout.animationEvents` 核对切片与入场事件；该样本不触发磁盘缓存刷新，数据由模拟会话持有，重启后消失。
 
 `simulation.message-order` 仅在独立模拟配置分步构造并发消息，固定使用 `group` 场景；不发送或自动确认消息。
-先执行 `prepare <我方类型> <对方类型> <before|same|after> [--with caseId]`，类型支持 `text`、`long`、`sticker`、`photo`、`file`，分别为短文字、十二行文字、内存静态贴纸、图片、文本文件。
-最后一项控制我方本地时间相对来信早一秒、同秒或晚一秒；我方正式编号始终比来信大。返回 `caseId` 和 `peerId`，用 `chat.open` 打开对应会话并滚到最底部。
+先执行 `prepare <我方类型> <对方类型> <before|same|after> [--with caseId] [--date unix] [--receipt full|short] [--confirm-delay seconds]`，类型支持 `text`、`long`、`sticker`、`photo`、`file`，分别为短文字、十二行文字、内存静态贴纸、图片、文本文件。
+位置参数控制我方本地时间相对来信早一秒、同秒或晚一秒；我方正式编号始终比来信大。返回 `caseId` 和 `peerId`，用 `chat.open` 打开对应会话并滚到最底部。
+`--date` 指定来信的 Unix 秒数，范围为 2 至 1999999999；默认使用当前时间。`--confirm-delay` 指定正式日期相对来信的延迟秒数，范围 0 至 86400，默认 1。
+`--receipt` 选择完整消息或简短发送回执，默认 `full`；两者均调用正式发送确认方法。`--date` 与 `--with` 同时出现时，以最后出现的参数为准。
 
 - `local`：创建我方负编号待发送消息。
 - `incoming`：插入对方正式编号消息；可以在 `local` 前后调用。
 - `confirm`：沿正式确认链路换号并更新历史索引，保证复用同一个消息对象；需要先有 `local`。
-- `state`：查询两条消息是否存在、日期、发送状态及临时到正式编号的映射，不输出内存地址。
+- `state`：查询两条消息是否存在、日期、发送状态及临时到正式编号的映射，另含 `confirmedDate`、`receipt`、`chatListDate`；可见视图的日期与日期牌通过 `cache.layout` 对照。
 
 以上四项都可附加 `caseId`，例如 `confirm 1`、`state 2`；省略时操作最近一次准备的样本，兼容单组调用。
 可连续 `prepare` 多组再交错插入、确认，已有未确认消息和编号映射会保留到当前模拟会话结束。

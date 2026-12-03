@@ -21,8 +21,15 @@ PeerData *findPeer(const QString &id) {
 	if (id == u"self"_q || id == u"0"_q) return session->user();
 	auto ok = false;
 	const auto value = id.toULongLong(&ok);
-	if (ok && PeerId(value) == session->userPeerId()) return session->user();
-	return ok ? session->data().peerLoaded(PeerId(value)) : nullptr;
+	if (!ok) return nullptr;
+	const auto peerId = PeerId(value);
+	if (peerId == session->userPeerId()) return session->user();
+	// 加密会话没有服务器 peer 资料，按已存在的本地历史查询。
+	if (peerIsSecretChat(peerId)) {
+		const auto history = session->data().historyLoaded(peerId);
+		return history ? history->peer.get() : nullptr;
+	}
+	return session->data().peerLoaded(peerId);
 }
 
 HistoryItem *findMessage(const QString &peerId, const QString &messageId) {

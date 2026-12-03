@@ -1786,6 +1786,10 @@ void History::applyStreamedDraftFinish(not_null<HistoryItem*> item) {
 	} else {
 		setLastMessage(item);
 	}
+	updateChatListMessageDate(item);
+}
+
+void History::updateChatListMessageDate(not_null<HistoryItem*> item) {
 	const auto dateChanged = [&](Dialogs::Entry *entry) {
 		if (!entry
 			|| entry->chatListMessage() != item

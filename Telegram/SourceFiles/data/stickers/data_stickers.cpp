@@ -265,10 +265,10 @@ rpl::producer<> Stickers::recentUpdated(StickersType type) const {
 }
 
 void Stickers::notifySavedGifsUpdated() {
-	_savedGifsUpdated.fire({});
+	_savedGifsUpdated.fire(SavedGifsUpdate::Normal);
 }
 
-rpl::producer<> Stickers::savedGifsUpdated() const {
+rpl::producer<SavedGifsUpdate> Stickers::savedGifsUpdated() const {
 	return _savedGifsUpdated.events();
 }
 
@@ -433,6 +433,16 @@ void Stickers::addSavedGif(
 	notifySavedGifsUpdated();
 	setLastSavedGifsUpdate(0);
 	session->api().updateSavedGifs();
+}
+
+bool Stickers::removeSavedGif(not_null<DocumentData*> document) {
+	const auto removed = _savedGifs.removeOne(document.get());
+	if (removed) {
+		session().local().writeSavedGifs();
+	}
+	// 悬停中的网格可能仍显示已被同步移除的动图。
+	_savedGifsUpdated.fire(SavedGifsUpdate::ExplicitRemoval);
+	return removed;
 }
 
 void Stickers::checkSavedGif(not_null<HistoryItem*> item) {

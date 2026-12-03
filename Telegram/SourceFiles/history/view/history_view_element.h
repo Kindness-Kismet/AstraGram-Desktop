@@ -478,6 +478,7 @@ public:
 	[[nodiscard]] ReplyKeyboard *inlineReplyKeyboard() const;
 	[[nodiscard]] Context context() const;
 	void refreshDataId();
+	void refreshDataDate();
 
 	[[nodiscard]] PeerData *displayFrom() const;
 
@@ -871,7 +872,7 @@ private:
 	HistoryBlock *_block = nullptr;
 	std::unique_ptr<Media> _media;
 	mutable ClickHandlerPtr _fromLink;
-	const QDateTime _dateTime;
+	QDateTime _dateTime;
 
 	HistoryItem *_textItem = nullptr;
 	mutable Ui::Text::String _text;

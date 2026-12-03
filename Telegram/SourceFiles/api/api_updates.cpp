@@ -1871,7 +1871,7 @@ void Updates::applyUpdates(
 				}
 			}
 			const auto wasAlready = (lookupMessage() != nullptr);
-			feedUpdate(MTP_updateMessageID(d.vid(), MTP_long(randomId))); // ignore real date
+			feedUpdate(MTP_updateMessageID(d.vid(), MTP_long(randomId)));
 			if (const auto item = lookupMessage()) {
 				_session->data().fillMessagePeers(item->fullId(), d);
 				item->applySentMessage(sent.text, d, wasAlready);

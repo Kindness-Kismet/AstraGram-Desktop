@@ -2508,6 +2508,22 @@ bool Element::markSponsoredViewed(int shownFromTop) const {
 	return shownFromTop >= sponsoredTextTop;
 }
 
+void Element::refreshDataDate() {
+	_dateTime = (IsItemScheduledUntilOnline(data()) || data()->shortcutId())
+		? QDateTime()
+		: ItemDateTime(data());
+	if (const auto badge = Get<DateBadge>()) {
+		badge->init(ItemDateText(data(), (_flags & Flag::ScheduledUntilOnline)));
+	}
+	// 旧聊天组件的日期分隔与连缀由块维护，新列表随尺寸通知更新。
+	if (_block) {
+		previousInBlocksChanged();
+		if (const auto next = nextDisplayedInBlocks()) {
+			next->previousInBlocksChanged();
+		}
+	}
+}
+
 void Element::refreshDataId() {
 	if (const auto media = this->media()) {
 		media->refreshParentId(data());

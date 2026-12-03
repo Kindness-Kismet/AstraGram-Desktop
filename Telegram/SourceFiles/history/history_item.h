@@ -724,6 +724,7 @@ private:
 	void createComponents(CreateConfig &&config);
 	void setupForwardedComponent(const CreateConfig &config);
 	void applyInitialEffectWatched();
+	void updateSentDate(TimeId date);
 
 	[[nodiscard]] MsgId notificationTopicRootId() const;
 	[[nodiscard]] bool generateLocalEntitiesByReply() const;
