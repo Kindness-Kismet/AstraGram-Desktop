@@ -139,7 +139,7 @@ Desktop's cloud language packs keep working as usual.
 <sub>[↑ Back to Navigation](#navigation)</sub>
 
 Grab the archive for your platform from the
-**[Releases page](https://github.com/Kindness-Kismet/AstraGram-Desktop/releases/latest)**:
+**[Releases page](https://github.com/Kindness-Net/AstraGram-Desktop/releases/latest)**:
 
 | Platform | File |
 |---|---|
@@ -180,7 +180,7 @@ commands below.
   build intermediates and output.
 
 ```bash
-git clone --recursive https://github.com/Kindness-Kismet/AstraGram-Desktop
+git clone --recursive https://github.com/Kindness-Net/AstraGram-Desktop
 cd AstraGram-Desktop
 
 # One-time: build the third-party stack (~30 stages, cached under build/tmp)
@@ -222,7 +222,7 @@ your host distribution does not matter.
 60 GB of free space (the dependency image alone is roughly 20 GB).
 
 ```bash
-git clone --recursive https://github.com/Kindness-Kismet/AstraGram-Desktop
+git clone --recursive https://github.com/Kindness-Net/AstraGram-Desktop
 cd AstraGram-Desktop/Telegram/build/docker/centos_env
 
 # Generate a Release Dockerfile (empty DEBUG= and LTO= disable those flags)
@@ -260,7 +260,7 @@ the checkout.
 brew install automake libtool meson nasm ninja pkg-config
 sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 
-git clone --recursive https://github.com/Kindness-Kismet/AstraGram-Desktop
+git clone --recursive https://github.com/Kindness-Net/AstraGram-Desktop
 cd AstraGram-Desktop
 
 # One-time: build dependencies (drop 'silent' to see all output)

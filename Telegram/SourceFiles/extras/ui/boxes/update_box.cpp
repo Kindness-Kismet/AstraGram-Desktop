@@ -21,9 +21,9 @@ namespace ExtrasUi {
 namespace {
 
 constexpr auto kReleaseApi
-	= "https://api.github.com/repos/Kindness-Kismet/AstraGram-Desktop/releases/tags/%1";
+	= "https://api.github.com/repos/Kindness-Net/AstraGram-Desktop/releases/tags/%1";
 constexpr auto kReleasePage
-	= "https://github.com/Kindness-Kismet/AstraGram-Desktop/releases/tag/%1";
+	= "https://github.com/Kindness-Net/AstraGram-Desktop/releases/tag/%1";
 
 void fillNotes(
 		not_null<Ui::VerticalLayout*> notes,
