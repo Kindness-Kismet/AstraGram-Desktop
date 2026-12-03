@@ -287,6 +287,7 @@ AGENTS.md                  统一项目规范，CLAUDE.md 引用该文件
 - **[re-zero001/AyuGramDesktop](https://github.com/re-zero001/AyuGramDesktop)**：本仓库的直接上游，为后续开发提供基础。
 - **[AyuGram](https://github.com/AyuGram/AyuGramDesktop)**：AyuGram 系列分支及其定制功能。
 - **[Telegram Desktop](https://github.com/telegramdesktop/tdesktop)**：各分支共同基于的官方桌面客户端。
+- **[LINUX DO](https://linux.do/)**：感谢 LINUX DO 社区提供的交流、反馈与支持。
 
 <br>
 
