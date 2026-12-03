@@ -18,7 +18,7 @@ from pathlib import Path
 from release_update_map import update_link
 
 
-SOURCE_REPOSITORY = "Kindness-Kismet/AstraGram-Desktop"
+SOURCE_REPOSITORY = "Kindness-Net/AstraGram-Desktop"
 SCHEMA_VERSION = 1
 TARGETS = {
     "windows-x64": {
