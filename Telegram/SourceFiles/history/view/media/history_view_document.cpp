@@ -1064,7 +1064,9 @@ void Document::drawCornerDownload(
 	const auto &icon = _data->loading()
 		? stm->historyAudioCancel
 		: stm->historyAudioDownload;
-	icon.paintInCenter(p, inner, colors.foreground);
+	auto iconRect = QRectF(QPointF(), icon.size());
+	iconRect.moveCenter(QRectF(inner).center());
+	Ui::PaintMediaIcon(p, iconRect, icon, colors.foreground);
 	p.restore();
 }
 
