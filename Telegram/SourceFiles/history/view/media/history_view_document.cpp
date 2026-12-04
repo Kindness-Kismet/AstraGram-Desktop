@@ -1064,7 +1064,10 @@ void Document::drawCornerDownload(
 	const auto &icon = _data->loading()
 		? stm->historyAudioCancel
 		: stm->historyAudioDownload;
-	icon.paintInCenter(p, inner, colors.foreground);
+	// 奇偶尺寸不同的角标保留半像素偏移，与圆形使用同一中心。
+	auto iconRect = QRectF(QPointF(), icon.size());
+	iconRect.moveCenter(QRectF(inner).center());
+	Ui::PaintMediaIcon(p, iconRect, icon, colors.foreground);
 	p.restore();
 }
 

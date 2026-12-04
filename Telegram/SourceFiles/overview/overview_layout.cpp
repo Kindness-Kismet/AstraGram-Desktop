@@ -1008,7 +1008,9 @@ void Document::drawCornerDownload(QPainter &p, bool selected, const PaintContext
 		}
 		return &(selected ? st::overviewSmallDownloadSelected : st::overviewSmallDownload);
 	}();
-	icon->paintInCenter(p, inner, colors.foreground);
+	auto iconRect = QRectF(QPointF(), icon->size());
+	iconRect.moveCenter(QRectF(inner).center());
+	Ui::PaintMediaIcon(p, iconRect, *icon, colors.foreground);
 }
 
 TextState Document::cornerDownloadTextState(
