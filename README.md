@@ -394,6 +394,8 @@ This fork stands on other people's work:
   of forks and its customization work.
 - **[Telegram Desktop](https://github.com/telegramdesktop/tdesktop)** — the
   official client the whole family is built on.
+- **[LINUX DO](https://linux.do/)** — the community for its support, feedback,
+  and discussion.
 
 <br>
 
