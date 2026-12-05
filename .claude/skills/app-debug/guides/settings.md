@@ -72,6 +72,9 @@ settings.keys session.autoDownload
 
 下载入口设置键为 `showDownloadsButtonInHeader`，默认显示；旧配置文件中的 `showDownloadsButtonInSearch` 自动迁移。
 
+“外观 → 图标包”使用 `iconPack`，0 为 Telegram Desktop 默认，1 为 Solar，2 为 Remix。
+`settings.get iconPack` 返回保存值，重新启动应用后才加载对应图标；选择弹窗标识为 `iconPackBox`。
+
 横向标签固定为细下划线，跟随主题强调色；不再提供款式设置，不影响竖向导航或数值刻度。
 
 自绘通知样式为 `notificationStyle`：0 卡片、1 叠放；切换时清空正在显示的通知，之后的通知按新样式出现。

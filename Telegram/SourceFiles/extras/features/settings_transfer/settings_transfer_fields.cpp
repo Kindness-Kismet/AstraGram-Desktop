@@ -215,6 +215,8 @@ Fields customFields() {
 		&S::increaseWebviewWidth, &S::setIncreaseWebviewWidth);
 	addField(fields, "windowMaterial", settings,
 		&S::windowMaterial, &S::setWindowMaterial, 0, 3);
+	addField(fields, "iconPack", settings,
+		&S::iconPack, &S::setIconPack, 0, 2, true);
 	addField(fields, "notificationStyle", settings,
 		&S::notificationStyle, &S::setNotificationStyle, 0, 1);
 	addField(fields, "removeMessageTail", settings,

@@ -2,6 +2,7 @@
 
 #include "extras/libs/json.hpp"
 #include "extras/libs/json_ext.hpp"
+#include "extras/extras_ui_settings.h"
 #include "rpl/lifetime.h"
 #include "rpl/producer.h"
 #include "rpl/variable.h"
@@ -335,6 +336,7 @@ public:
 	[[nodiscard]] bool increaseWebviewHeight() const { return _increaseWebviewHeight.current(); }
 	[[nodiscard]] bool increaseWebviewWidth() const { return _increaseWebviewWidth.current(); }
 	[[nodiscard]] WindowMaterial windowMaterial() const { return _windowMaterial.current(); }
+	[[nodiscard]] ExtrasUiSettings::IconPack iconPack() const { return _iconPack.current(); }
 	[[nodiscard]] NotificationStyle notificationStyle() const { return _notificationStyle.current(); }
 	[[nodiscard]] bool removeMessageTail() const { return _removeMessageTail.current(); }
 	[[nodiscard]] bool disableNotificationsDelay() const { return _disableNotificationsDelay.current(); }
@@ -460,6 +462,7 @@ public:
 	void setIncreaseWebviewHeight(bool val);
 	void setIncreaseWebviewWidth(bool val);
 	void setWindowMaterial(WindowMaterial val);
+	void setIconPack(ExtrasUiSettings::IconPack value);
 	void setNotificationStyle(NotificationStyle val);
 	void setRemoveMessageTail(bool val);
 	void setDisableNotificationsDelay(bool val);
@@ -604,6 +607,7 @@ public:
 	[[nodiscard]] rpl::producer<bool> increaseWebviewWidthChanges() const { return _increaseWebviewWidth.changes(); }
 	[[nodiscard]] rpl::producer<WindowMaterial> windowMaterialValue() const { return _windowMaterial.value(); }
 	[[nodiscard]] rpl::producer<WindowMaterial> windowMaterialChanges() const { return _windowMaterial.changes(); }
+	[[nodiscard]] rpl::producer<ExtrasUiSettings::IconPack> iconPackValue() const { return _iconPack.value(); }
 	[[nodiscard]] rpl::producer<NotificationStyle> notificationStyleChanges() const { return _notificationStyle.changes(); }
 	[[nodiscard]] rpl::producer<bool> removeMessageTailValue() const { return _removeMessageTail.value(); }
 	[[nodiscard]] rpl::producer<bool> removeMessageTailChanges() const { return _removeMessageTail.changes(); }
@@ -790,6 +794,7 @@ private:
 	rpl::variable<bool> _increaseWebviewHeight = false;
 	rpl::variable<bool> _increaseWebviewWidth = false;
 	rpl::variable<WindowMaterial> _windowMaterial = WindowMaterial::Off;
+	rpl::variable<ExtrasUiSettings::IconPack> _iconPack = ExtrasUiSettings::IconPack::Default;
 	rpl::variable<NotificationStyle> _notificationStyle = NotificationStyle::Cards;
 	rpl::variable<bool> _removeMessageTail = false;
 	rpl::variable<bool> _disableNotificationsDelay = false;

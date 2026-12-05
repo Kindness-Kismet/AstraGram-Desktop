@@ -1625,8 +1625,8 @@ historyRecordLiveLanguage: RoundButton(defaultActiveButton) {
 	textBgOver: historyComposeButtonBgOver;
 	width: -24px;
 	fullRadius: true;
-	icon: icon {{ "menu/language", historyComposeIconFg }};
-	iconOver: icon {{ "menu/language", historyComposeIconFgOver }};
+	icon: icon {{ "folders/svg/section_language-24x24", historyComposeIconFg }};
+	iconOver: icon {{ "folders/svg/section_language-24x24", historyComposeIconFgOver }};
 	iconPosition: point(-4px, 5px);
 	ripple: historyRecordLiveRipple;
 }

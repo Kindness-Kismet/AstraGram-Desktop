@@ -40,6 +40,49 @@ using namespace ExtrasBuilder;
 
 namespace {
 
+QString iconPackLabel(ExtrasUiSettings::IconPack pack) {
+	using Pack = ExtrasUiSettings::IconPack;
+	switch (pack) {
+	case Pack::Default: return tr::extras_IconPackDefault(tr::now);
+	case Pack::Solar: return u"Solar"_q;
+	case Pack::Remix: return u"Remix"_q;
+	}
+	Unexpected("Invalid icon pack.");
+}
+
+void buildIconPack(SectionBuilder &builder) {
+	using Pack = ExtrasUiSettings::IconPack;
+	const auto controller = builder.controller();
+	const auto settings = &ExtrasSettings::getInstance();
+	builder.addButton({
+		.id = u"extras/iconPack"_q,
+		.title = tr::extras_IconPack(),
+		.st = &st::settingsButtonNoIcon,
+		.label = settings->iconPackValue() | rpl::map(iconPackLabel),
+		.onClick = [=] {
+			controller->show(Box([=](not_null<Ui::GenericBox*> box) {
+				box->setObjectName(u"iconPackBox"_q);
+				SingleChoiceBox(box, {
+					.title = tr::extras_IconPack(),
+					.options = {
+						iconPackLabel(Pack::Default),
+						iconPackLabel(Pack::Solar),
+						iconPackLabel(Pack::Remix),
+					},
+					.initialSelection = static_cast<int>(settings->iconPack()),
+					.callback = [=](int index) {
+						const auto pack = static_cast<Pack>(index);
+						settings->setIconPack(pack);
+						if (pack != ExtrasUiSettings::iconPack()) {
+							ShowRestartPrompt(controller);
+						}
+					},
+				});
+			}));
+		},
+	});
+}
+
 void editAppNameBox(not_null<Ui::GenericBox*> box) {
 	box->setObjectName(u"customAppNameBox"_q);
 	box->setTitle(tr::extras_CustomAppName());
@@ -326,6 +369,7 @@ void BuildAppearance(SectionBuilder &builder, ExtrasSectionBuilder &extras) {
 	builder.addSubsectionTitle(tr::extras_CategoryAppearance());
 	buildAppName(builder);
 	buildCustomLogo(builder);
+	buildIconPack(builder);
 	extras.addSettingToggle({
 		.id = u"extras/smoothScrolling"_q,
 		.title = tr::extras_SmoothScrolling(),

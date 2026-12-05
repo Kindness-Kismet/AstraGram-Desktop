@@ -1,3 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
-<g transform="translate(8 8)"><path d="M3 6C3 4.89543 3.89543 4 5 4H19C20.1046 4 21 4.89543 21 6V16C21 17.1046 20.1046 18 19 18H15.3028C15.1054 18 14.9123 18.0584 14.7481 18.1679L12.1387 19.9075C12.0547 19.9635 11.9453 19.9635 11.8613 19.9075L9.25192 18.1679C9.08766 18.0584 8.89465 18 8.69722 18H5C3.89543 18 3 17.1046 3 16V6Z" stroke="#FFFFFF" stroke-width="1.6" stroke-linejoin="round" />
-</g></svg>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="40px" height="40px" viewBox="0 0 40 40" version="1.1" xmlns="http://www.w3.org/2000/svg">
+    <g fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.6,10.9 L25.4,10.9 C27.4,10.9 29.1,12.6 29.1,14.6 L29.1,21.8 C29.1,23.8 27.4,25.5 25.4,25.5 L17.6,25.5 L13.1,29.1 L13.1,25.2 C11.8,24.6 10.9,23.3 10.9,21.8 L10.9,14.6 C10.9,12.6 12.6,10.9 14.6,10.9 Z"/>
+    </g>
+</svg>

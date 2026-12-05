@@ -863,6 +863,14 @@ void ExtrasSettings::setWindowMaterial(WindowMaterial val) {
 	save();
 }
 
+void ExtrasSettings::setIconPack(ExtrasUiSettings::IconPack value) {
+	if (_iconPack.current() == value) {
+		return;
+	}
+	_iconPack = value;
+	save();
+}
+
 void ExtrasSettings::setNotificationStyle(NotificationStyle val) {
 	if (val < NotificationStyle::Cards || val > NotificationStyle::Stack) {
 		return;
@@ -1502,6 +1510,7 @@ void to_json(nlohmann::json &j, const ExtrasSettings &s) {
 		{"increaseWebviewHeight", s._increaseWebviewHeight.current()},
 		{"increaseWebviewWidth", s._increaseWebviewWidth.current()},
 		{"windowMaterial", static_cast<int>(s._windowMaterial.current())},
+		{"iconPack", static_cast<int>(s._iconPack.current())},
 		{"notificationStyle", static_cast<int>(s._notificationStyle.current())},
 		{"removeMessageTail", s._removeMessageTail.current()},
 		{"disableNotificationsDelay", s._disableNotificationsDelay.current()},
@@ -1676,6 +1685,14 @@ void from_json(const nlohmann::json &j, ExtrasSettings &s) {
 		&& *material <= static_cast<int>(WindowMaterial::Blur))
 		? static_cast<WindowMaterial>(material->get<int>())
 		: WindowMaterial::Off;
+	using IconPack = ExtrasUiSettings::IconPack;
+	const auto iconPack = j.find("iconPack");
+	s._iconPack = (iconPack != j.end()
+		&& iconPack->is_number_integer()
+		&& *iconPack >= static_cast<int>(IconPack::Default)
+		&& *iconPack <= static_cast<int>(IconPack::Remix))
+		? static_cast<IconPack>(iconPack->get<int>())
+		: IconPack::Default;
 	s._removeMessageTail = j.value("removeMessageTail", defaults._removeMessageTail.current());
 	s._disableNotificationsDelay = j.value("disableNotificationsDelay", defaults._disableNotificationsDelay.current());
 	s._localPremium = j.value("localPremium", defaults._localPremium.current());

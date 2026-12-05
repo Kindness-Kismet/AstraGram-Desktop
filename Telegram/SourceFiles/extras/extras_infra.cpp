@@ -97,6 +97,7 @@ void initUiSettings() {
 	ExtrasUiSettings::setWideMultiplier(settings.wideMultiplier());
 	ExtrasUiSettings::setMaterialSwitches(true);
 	ExtrasUiSettings::setAvatarCorners(settings.avatarCorners());
+	ExtrasUiSettings::setIconPack(settings.iconPack());
 	Ui::SetWidgetColorResolver(ExtrasFeatures::WindowMaterial::widgetColor);
 	ExtrasUiSettings::setDialogTitle([] {
 		return tr::extras_DialogDetailsTitle(tr::now);

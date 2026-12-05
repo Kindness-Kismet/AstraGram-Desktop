@@ -20,6 +20,18 @@ More information about the Telegram project: https://telegram.org
 
 Full license: https://github.com/telegramdesktop/tdesktop/blob/master/LICENSE
 
+Third-party icons: Solar and Remix
+
+Solar Icon Set by 480 Design (https://www.figma.com/community/file/1166831539721848736),
+licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+Source: https://github.com/iconify/icon-sets/blob/16d968e69a767fca8d0fccc173f025819b477e59/json/solar.json
+The selected graphics are adapted to AstraGram's canvas sizes and mask color.
+
+Remix Icon v4.8.0 by Remix Design, licensed under Apache License 2.0.
+Source and license: https://github.com/Remix-Design/RemixIcon/tree/v4.8.0
+The selected graphics are adapted to AstraGram's canvas sizes and mask color.
+The Apache License 2.0 text appears below.
+
 
 第三方图标：MingCute
 

@@ -114,6 +114,19 @@ void addExtrasSettings(SettingsMap &entries) {
 	addSetting(entries, u"increaseWebviewHeight"_q, [&] { return settings.increaseWebviewHeight(); }, settings, &ExtrasSettings::setIncreaseWebviewHeight);
 	addSetting(entries, u"increaseWebviewWidth"_q, [&] { return settings.increaseWebviewWidth(); }, settings, &ExtrasSettings::setIncreaseWebviewWidth);
 	addSetting(entries, u"windowMaterial"_q, [&] { return settings.windowMaterial(); }, settings, &ExtrasSettings::setWindowMaterial);
+	entries.emplace(u"iconPack"_q, SettingEntry{
+		[&] { return static_cast<int>(settings.iconPack()); },
+		[&](const Json &value) {
+			using Pack = ExtrasUiSettings::IconPack;
+			const auto parsed = value.get<double>();
+			if (parsed < static_cast<int>(Pack::Default)
+				|| parsed > static_cast<int>(Pack::Remix)) {
+				return Result::Err(u"icon pack must be between 0 and 2"_q);
+			}
+			settings.setIconPack(static_cast<Pack>(static_cast<int>(parsed)));
+			return Result::Ok();
+		},
+	});
 	addSetting(entries, u"notificationStyle"_q, [&] { return settings.notificationStyle(); }, settings, &ExtrasSettings::setNotificationStyle);
 	addSetting(entries, u"removeMessageTail"_q, [&] { return settings.removeMessageTail(); }, settings, &ExtrasSettings::setRemoveMessageTail);
 	addSetting(entries, u"disableNotificationsDelay"_q, [&] { return settings.disableNotificationsDelay(); }, settings, &ExtrasSettings::setDisableNotificationsDelay);

@@ -161,7 +161,7 @@ botInfoLanguageFont: font(13px semibold);
 botInfoLanguagePadding: margins(6px, 10px, 9px, 10px);
 botInfoLanguageTextSkip: 4px;
 botInfoLanguageTextMaxWidth: 140px;
-botInfoLanguageIcon: icon {{ "menu/language", windowSubTextFg }};
+botInfoLanguageIcon: icon {{ "folders/svg/section_language-24x24", windowSubTextFg }};
 botInfoLanguageArrow: icon {{ "intro_country_dropdown", windowSubTextFg }};
 botInfoLanguageMenu: PopupMenu(popupMenuWithIcons) {
 	maxHeight: 400px;

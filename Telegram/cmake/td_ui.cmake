@@ -100,11 +100,16 @@ set(style_files
     statistics/statistics.style
 )
 
+file(GLOB_RECURSE icon_pack_files CONFIGURE_DEPENDS
+    "${submodules_loc}/Resources/icons/packs/*.svg"
+)
+
 set(dependent_style_files
     ${submodules_loc}/lib_ui/ui/colors.palette
     ${submodules_loc}/lib_ui/ui/basic.style
     ${submodules_loc}/lib_ui/ui/layers/layers.style
     ${submodules_loc}/lib_ui/ui/widgets/widgets.style
+    ${icon_pack_files}
 )
 
 generate_styles(td_ui ${src_loc} "${style_files}" "${dependent_style_files}")

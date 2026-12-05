@@ -69,6 +69,8 @@
   "DialogConfirmTitle": "Confirm action",
   "DialogCalendarTitle": "Select date",
   "CustomAppName": "App name",
+  "IconPack": "Icon pack",
+  "IconPackDefault": "Telegram Desktop default",
   "CustomAppNameDescription": "Customize the name at the top left of the main window and in the window title. Leave empty to use AstraGram. Changes apply immediately after saving.",
   "CustomLogo": "Logo",
   "CustomLogoDefault": "Default",

@@ -101,6 +101,8 @@ Result settingsSchema(const QStringList &args) {
 		if (const auto option = experimental.find(key); option != experimental.end()) {
 			item["writable"] = option->second.first;
 			item["restartRequired"] = option->second.second;
+		} else if (key == u"iconPack"_q) {
+			item["restartRequired"] = true;
 		}
 		list.push_back(std::move(item));
 	}

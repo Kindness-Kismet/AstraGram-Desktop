@@ -72,8 +72,8 @@ extrasHistoryFileOutPlugin: icon {{ "extras/history_file_plugin", historyFileOut
 extrasHistoryFileOutPluginSelected: icon {{ "extras/history_file_plugin", historyFileOutIconFgSelected }};
 
 menuIconClearAttention: icon {{ "menu/clear", menuIconAttentionColor }};
-menuIconAstraGram: icon {{ "menu/target_line-24x24", menuIconColor }};
-menuIconContactsLine: icon {{ "menu/contacts_line-24x24", menuIconColor }};
+menuIconAstraGram: icon {{ "sponsored/ads_target-24x24", menuIconColor }};
+menuIconContactsLine: icon {{ "folders/folders_type_contacts-24x24", menuIconColor }};
 
 dialogsExteraSupporterIcon: ThreeStateIcon {
 	icon: icon {{ "extras/dialogs_extera_supporter", dialogsVerifiedIconBg }};
