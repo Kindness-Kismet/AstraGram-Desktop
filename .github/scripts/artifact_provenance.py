@@ -373,6 +373,10 @@ def verify_artifacts(
         }
     )
     build_runs = _parse_build_runs(build_runs_json)
+    if version.endswith("-beta") and appupdateversion % 100 == 0:
+        missing = set(TARGETS) - build_runs.keys()
+        if missing:
+            raise ProvenanceError("First beta is missing build targets: " + ", ".join(sorted(missing)))
     if not root.is_dir():
         raise ProvenanceError(f"Artifact directory does not exist: {root}")
 

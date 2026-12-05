@@ -226,8 +226,11 @@ def validate_source(
         raise ProvenanceError("Requested display version and update code do not match")
     if committed.beta:
         raise ProvenanceError("The committed version must describe a stable release")
-    if requested.beta and (requested.full != committed.full or requested.revision <= committed.revision):
-        raise ProvenanceError("Beta must advance the revision within the committed official baseline")
+    if requested.beta and (
+        requested.full != committed.full
+        or (committed.revision > 0 and requested.revision <= committed.revision)
+    ):
+        raise ProvenanceError("Beta version is outside the committed official baseline or revision range")
     source_version = committed if requested.beta else requested
     expected_versions = {
         "AppVersionStrSmall": source_version.text_small,

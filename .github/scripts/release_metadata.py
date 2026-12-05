@@ -3,14 +3,18 @@
 
 from __future__ import annotations
 
+import sys
+
+sys.dont_write_bytecode = True
+
 import argparse
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
-import sys
 
+os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from build_support.version import Version, parse_version, read_current_version
 
@@ -72,7 +76,7 @@ def choose_version(
     if published and current.full < published[0][0].full:
         raise ValueError("Merge the newer official baseline into beta before publishing")
 
-    revision = current.revision
+    revision = current.revision if current.revision > 0 else -1
     for tag, target in tags.items():
         if not TAG_PATTERN.fullmatch(tag):
             continue
@@ -84,7 +88,8 @@ def choose_version(
         revision = max(revision, version.revision)
     if revision >= 99:
         raise ValueError("All 99 revision slots are used; adapt a newer official baseline before publishing")
-    return parse_version(f"{current.text}.{revision + 1}-beta")
+    numeric = f"{current.text}.{revision + 1}" if revision >= 0 else current.text
+    return parse_version(f"{numeric}-beta")
 
 
 def main() -> None:
@@ -104,11 +109,10 @@ def main() -> None:
         changed = command("git", "ls-tree", "--name-only", sha, "--", "Telegram/build/version")
     else:
         changed = command("git", "diff", "--name-only", before, sha, "--", "Telegram/build/version")
-    if (branch == "main" and not changed) or (branch == "beta" and changed):
+    if branch == "main" and not changed:
         with output.open("a", encoding="utf-8") as stream:
             stream.write("enabled=false\n")
-        print("Version file changed; beta release skipped." if branch == "beta"
-              else "No stable version change; release skipped.")
+        print("No stable version change; release skipped.")
         return
 
     published = published_versions()
@@ -118,6 +122,11 @@ def main() -> None:
         parts = line.split()
         tags[parts[0]] = parts[-1]
     version = choose_version(parse_version(read_current_version()), branch, tags, published, sha)
+    if branch == "beta" and changed and version.revision > 0:
+        with output.open("a", encoding="utf-8") as stream:
+            stream.write("enabled=false\n")
+        print("Version file changed; beta release skipped.")
+        return
     previous = ""
     for candidate, release in published:
         if candidate.update >= version.update:
