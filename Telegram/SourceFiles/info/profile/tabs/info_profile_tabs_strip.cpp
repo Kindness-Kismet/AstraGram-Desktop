@@ -274,9 +274,6 @@ void TabsStrip::layoutEqualButtons(int newWidth) {
 	setSelected(-1);
 	_activeAnimation.stop();
 	_wasActive = -1;
-	if (_active >= 0) {
-		_activeFrom = _activeTo = highlightRect(_active);
-	}
 	invalidate();
 }
 
