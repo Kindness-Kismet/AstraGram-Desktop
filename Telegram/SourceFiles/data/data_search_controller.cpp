@@ -403,6 +403,8 @@ HistoryResult ParseCachedHistoryResult(
 		accumulate_max(result.noSkipRange.till, anchor);
 	}
 	return result;
+}
+
 std::optional<MsgRange> HistoryRequestCoverage(
 		MsgId messageId,
 		Data::LoadDirection direction,
