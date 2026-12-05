@@ -17,7 +17,7 @@ extrasRepeatMenuIcon: icon {{ "extras/repeat", menuIconColor }};
 extrasMoreMenuIcon: icon {{ "profile/profile_more", menuIconColor }};
 extrasContactsMutualIcon: icon {{ "extras/contacts_mutual", contactsStatusFg }};
 extrasContactsMutualIconOver: icon {{ "extras/contacts_mutual", contactsStatusFgOver }};
-extrasWalletBotIcon: icon {{ "extras/wallet_bot", menuIconColor }};
+extrasWalletBotIcon: icon {{ "menu/wallet", menuIconColor }};
 extrasSettingsExportIcon: icon {{ "extras/settings_export", menuIconColor }};
 extrasSettingsImportIcon: icon {{ "extras/settings_import", menuIconColor }};
 

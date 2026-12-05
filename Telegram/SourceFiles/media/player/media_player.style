@@ -124,10 +124,10 @@ mediaPlayerReverseIcon: icon {
 	{ "player/player_order", mediaPlayerActiveFg }
 };
 mediaPlayerDefaultIcon: icon {
-	{ "player/player_order_default", menuIconFg }
+	{ "contacts_alphabet", menuIconFg }
 };
 mediaPlayerDefaultIconOver: icon {
-	{ "player/player_order_default", menuIconFgOver }
+	{ "contacts_alphabet", menuIconFgOver }
 };
 mediaPlayerShuffleIcon: icon {
 	{ "player/player_shuffle", mediaPlayerActiveFg }
@@ -344,8 +344,8 @@ mediaPlayerOrderMenuActive: Menu(mediaPlayerOrderMenu) {
 	itemFg: windowActiveTextFg;
 	itemFgOver: windowActiveTextFg;
 }
-mediaPlayerOrderIconDefault: icon{{ "player/player_order_default", windowFg }};
-mediaPlayerOrderIconDefaultActive: icon{{ "player/player_order_default", windowActiveTextFg }};
+mediaPlayerOrderIconDefault: icon{{ "contacts_alphabet", windowFg }};
+mediaPlayerOrderIconDefaultActive: icon{{ "contacts_alphabet", windowActiveTextFg }};
 mediaPlayerOrderIconReverse: icon{{ "player/player_order", windowFg }};
 mediaPlayerOrderIconReverseActive: icon{{ "player/player_order", windowActiveTextFg }};
 mediaPlayerOrderIconShuffle: icon{{ "player/player_shuffle", windowFg }};
