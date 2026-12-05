@@ -68,7 +68,6 @@ void ApplyShared(
 		not_null<Main::Session*> session,
 		uint64 id,
 		const WidgetStateEdit &edit) {
-	session->conversationCache().widgetPublicDataUpdated(id, data);
 	const auto &carriers = States().carriers;
 	const auto i = carriers.find(id);
 	if (i == end(carriers)) {
@@ -159,7 +158,9 @@ void Answered(
 		if (bot) {
 			ApplyPageState(bot, edit);
 		} else {
-			ApplyShared(poller->session, v::get<uint64>(target), edit);
+			const auto id = v::get<uint64>(target);
+			poller->session->conversationCache().widgetPublicDataUpdated(id, data);
+			ApplyShared(poller->session, id, edit);
 		}
 		return data.vperiod().v;
 	});
