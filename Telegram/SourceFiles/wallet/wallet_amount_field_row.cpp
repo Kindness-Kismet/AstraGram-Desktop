@@ -754,6 +754,10 @@ void AmountRow::mouseDoubleClickEvent(QMouseEvent *e) {
 }
 
 void AmountRow::contextMenuEvent(QContextMenuEvent *e) {
+	if (!_field->isEnabled()) {
+		e->accept();
+		return;
+	}
 	_field->setFocusFast();
 	auto mapped = QContextMenuEvent(
 		e->reason(),

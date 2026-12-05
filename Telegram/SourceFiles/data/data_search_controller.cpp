@@ -7,15 +7,15 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "data/data_search_controller.h"
 
+#include "apiwrap.h"
 #include "extras/data/conversation_cache.h"
-#include "main/main_session.h"
-#include "data/data_session.h"
-#include "data/data_messages.h"
 #include "data/data_channel.h"
 #include "data/data_histories.h"
+#include "data/data_messages.h"
+#include "data/data_session.h"
 #include "history/history.h"
 #include "history/history_item.h"
-#include "apiwrap.h"
+#include "main/main_session.h"
 
 namespace Api {
 namespace {
@@ -24,6 +24,48 @@ constexpr auto kSharedMediaLimit = 100;
 constexpr auto kFirstSharedMediaLimit = 0;
 constexpr auto kHistoryLimit = 50;
 constexpr auto kDefaultSearchTimeoutMs = crl::time(200);
+
+struct HistoryWindow {
+	int offsetId = 0;
+	int addOffset = 0;
+	int limit = 0;
+	bool latest = false;
+};
+
+[[nodiscard]] HistoryWindow PrepareHistoryWindow(
+		MsgId messageId,
+		Data::LoadDirection direction) {
+	const auto limit = kHistoryLimit;
+	if (direction == Data::LoadDirection::Around
+		&& messageId == ServerMaxMsgId - 1) {
+		return { .limit = limit, .latest = true };
+	}
+	const auto offsetId = [&] {
+		switch (direction) {
+		case Data::LoadDirection::Before:
+		case Data::LoadDirection::Around: return messageId;
+		case Data::LoadDirection::After: return messageId + 1;
+		}
+		Unexpected("Direction in PrepareSearchRequest");
+	}();
+	const auto addOffset = [&] {
+		switch (direction) {
+		case Data::LoadDirection::Before: return 0;
+		case Data::LoadDirection::Around: return -limit / 2;
+		case Data::LoadDirection::After: return -limit;
+		}
+		Unexpected("Direction in PrepareSearchRequest");
+	}();
+	const auto mtpOffsetId = int(std::clamp(
+		offsetId.bare,
+		int64(0),
+		int64(0x3FFFFFFF)));
+	return {
+		.offsetId = mtpOffsetId,
+		.addOffset = addOffset,
+		.limit = limit,
+	};
+}
 
 } // namespace
 
@@ -297,56 +339,28 @@ HistoryRequest PrepareHistoryRequest(
 		MsgId messageId,
 		Data::LoadDirection direction,
 		Extras::HistoryCacheQuery *cacheQuery) {
+	const auto window = PrepareHistoryWindow(messageId, direction);
 	const auto minId = 0;
 	const auto maxId = 0;
-	const auto limit = kHistoryLimit;
-	const auto latest = direction == Data::LoadDirection::Around
-		&& messageId == ServerMaxMsgId - 1;
-	const auto offsetId = [&] {
-		if (latest) {
-			return MsgId(0);
-		}
-		switch (direction) {
-		case Data::LoadDirection::Before:
-		case Data::LoadDirection::Around: return messageId;
-		case Data::LoadDirection::After: return messageId + 1;
-		}
-		Unexpected("Direction in PrepareSearchRequest");
-	}();
-	const auto addOffset = [&] {
-		if (latest) {
-			return 0;
-		}
-		switch (direction) {
-		case Data::LoadDirection::Before: return 0;
-		case Data::LoadDirection::Around: return -limit / 2;
-		case Data::LoadDirection::After: return -limit;
-		}
-		Unexpected("Direction in PrepareSearchRequest");
-	}();
 	const auto hash = uint64(0);
 	const auto offsetDate = int32(0);
 
-	const auto mtpOffsetId = int(std::clamp(
-		offsetId.bare,
-		int64(0),
-		int64(0x3FFFFFFF)));
 	if (cacheQuery) {
 		*cacheQuery = {
 			.key = { peer->id },
-			.offsetId = mtpOffsetId,
-			.addOffset = addOffset,
-			.limit = limit,
-			.allowNearest = latest,
-			.latest = latest,
+			.offsetId = window.offsetId,
+			.addOffset = window.addOffset,
+			.limit = window.limit,
+			.allowNearest = window.latest,
+			.latest = window.latest,
 		};
 	}
 	return MTPmessages_GetHistory(
 		peer->input(),
-		MTP_int(mtpOffsetId),
+		MTP_int(window.offsetId),
 		MTP_int(offsetDate),
-		MTP_int(addOffset),
-		MTP_int(limit),
+		MTP_int(window.addOffset),
+		MTP_int(window.limit),
 		MTP_int(maxId),
 		MTP_int(minId),
 		MTP_long(hash));
@@ -389,6 +403,29 @@ HistoryResult ParseCachedHistoryResult(
 		accumulate_max(result.noSkipRange.till, anchor);
 	}
 	return result;
+std::optional<MsgRange> HistoryRequestCoverage(
+		MsgId messageId,
+		Data::LoadDirection direction,
+		const std::vector<MsgId> &answered) {
+	const auto window = PrepareHistoryWindow(messageId, direction);
+	const auto pivot = MsgId(window.offsetId);
+	const auto newerHalf = -window.addOffset;
+	const auto olderHalf = window.limit + window.addOffset;
+	if (pivot <= 0 || newerHalf <= 0 || olderHalf <= 0) {
+		return std::nullopt;
+	}
+	auto newer = std::vector<MsgId>();
+	auto older = std::vector<MsgId>();
+	for (const auto id : answered) {
+		((id >= pivot) ? newer : older).push_back(id);
+	}
+	const auto till = (int(newer.size()) < newerHalf)
+		? ServerMaxMsgId
+		: ranges::max(newer);
+	const auto from = (int(older.size()) < olderHalf)
+		? MsgId(0)
+		: ranges::min(older);
+	return MsgRange{ from, till };
 }
 
 SearchController::CacheEntry::CacheEntry(

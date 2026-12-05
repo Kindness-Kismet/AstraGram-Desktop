@@ -1,5 +1,7 @@
 #include "wallet/wallet_amount_field_internal.h"
 
+#include "wallet/wallet_fiat.h"
+
 namespace Wallet {
 
 namespace AmountFieldDetails {}
@@ -10,7 +12,8 @@ namespace AmountFieldDetails {
 
 EquivalentLabel::EquivalentLabel(
 	QWidget *parent,
-	Ui::Text::MarkedContext context)
+	Ui::Text::MarkedContext context,
+	bool swappable)
 : RpWidget(parent)
 , _context(std::move(context))
 , _flow(
@@ -18,7 +21,9 @@ EquivalentLabel::EquivalentLabel(
 	st::walletSendUserFiatButton.style.font) {
 	setAttribute(Qt::WA_TransparentForMouseEvents);
 	_context.repaint = [=] { update(); };
-	_arrows = createPart(tr::marked(u" ↑↓"_q));
+	if (swappable) {
+		_arrows = createPart(tr::marked(u" ↑↓"_q));
+	}
 	_animation.init([=](crl::time now) {
 		return animationCallback(now);
 	});
@@ -281,6 +286,17 @@ QString SwapPill::accessibilityName() {
 
 }
 
+AmountLabel GramEquivalentLabel(int64 amount, const FiatRate &rate) {
+	const auto rule = Ui::LookupCurrencyRule(rate.currency);
+	return AmountLabel{
+		.prefix = tr::marked(QChar('~')),
+		.amount = FormatFiatAmount(amount, rate),
+		.decimal = QString(QChar(rule.decimal)),
+		.suffix = u" "_q + rate.currency,
+		.unit = rate.currency,
+	};
+}
+
 not_null<Ui::TonAmountInput*> AddAmountField(
 		not_null<Ui::VerticalLayout*> container,
 		int topSkip,
@@ -299,10 +315,16 @@ not_null<Ui::TonAmountInput*> AddAmountField(
 		rpl::single(QString()),
 		st);
 	pill->setTextTransform(Ui::RoundButtonTextTransform::NoTransform);
-	pill->setClickedCallback(std::move(args.swap));
+	const auto swappable = (args.swap != nullptr);
+	if (swappable) {
+		pill->setClickedCallback(std::move(args.swap));
+	} else {
+		pill->setAttribute(Qt::WA_TransparentForMouseEvents);
+	}
 	const auto label = Ui::CreateChild<EquivalentLabel>(
 		wrap,
-		args.equivalentContext);
+		args.equivalentContext,
+		swappable);
 	std::move(args.equivalent) | rpl::on_next([=](AmountLabel value) {
 		label->setLabel(std::move(value));
 		pill->setAccessibleText(label->plainText());

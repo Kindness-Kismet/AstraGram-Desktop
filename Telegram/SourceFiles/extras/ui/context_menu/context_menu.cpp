@@ -277,9 +277,9 @@ Ui::PopupMenu *contextMenuTarget(
 		|| menu->objectName() == u"extras.contextMenuMore"_q) {
 		return menu.get();
 	}
-	for (const auto action : menu->actions()) {
+	for (const auto &action : menu->items()) {
 		if (action->objectName() == u"extras.contextMenuMore"_q) {
-			return menu->ensureSubmenu(action, menu->st()).get();
+			return menu->ensureSubmenu(action.get(), menu->st()).get();
 		}
 	}
 	Ui::PopupMenu *submenu = nullptr;

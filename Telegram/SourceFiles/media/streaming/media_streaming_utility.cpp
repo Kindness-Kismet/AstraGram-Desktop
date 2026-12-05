@@ -7,10 +7,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "media/streaming/media_streaming_utility.h"
 
+#include "ffmpeg/ffmpeg_utility.h"
 #include "media/streaming/media_streaming_common.h"
 #include "ui/image/image_prepare.h"
 #include "ui/painter.h"
-#include "ffmpeg/ffmpeg_utility.h"
 
 namespace Media {
 namespace Streaming {
@@ -20,15 +20,18 @@ constexpr auto kSkipInvalidDataPackets = 10;
 
 } // namespace
 
-crl::time FramePosition(const Stream &stream) {
-	const auto pts = !stream.decodedFrame
+int64 FramePts(const Stream &stream) {
+	return !stream.decodedFrame
 		? AV_NOPTS_VALUE
 		: (stream.decodedFrame->best_effort_timestamp != AV_NOPTS_VALUE)
 		? stream.decodedFrame->best_effort_timestamp
 		: (stream.decodedFrame->pts != AV_NOPTS_VALUE)
 		? stream.decodedFrame->pts
 		: stream.decodedFrame->pkt_dts;
-	const auto result = FFmpeg::PtsToTime(pts, stream.timeBase);
+}
+
+crl::time FramePosition(const Stream &stream) {
+	const auto result = FFmpeg::PtsToTime(FramePts(stream), stream.timeBase);
 
 	// Sometimes the result here may be larger than the stream duration.
 	return (stream.duration == kDurationUnavailable)
@@ -57,8 +60,12 @@ FFmpeg::AvErrorWrap ProcessPacket(Stream &stream, FFmpeg::Packet &&packet) {
 		native->data ? native : nullptr); // Drain on eof.
 	if (error.code() == AVERROR(ENOSYS) && stream.softwareFallback) {
 		// Hardware-only decoder couldn't get hardware acceleration
-		if (auto codec = FFmpeg::MakeCodecPointer(
-				*base::take(stream.softwareFallback))) {
+		stream.softwareFallback = false;
+		if (auto codec = FFmpeg::MakeCodecPointer({
+				.parameters = stream.parameters.get(),
+				.timeBase = stream.timeBase,
+				.videoMaxArea = kMaxFrameArea,
+			})) {
 			stream.codec = std::move(codec);
 			error = avcodec_send_packet(
 				stream.codec.get(),
@@ -290,7 +297,7 @@ void PaintFrameInner(
 		Unexpected("Rotation in PaintFrameInner.");
 	};
 
-	PainterHighQualityEnabler hq(p);
+	auto hq = PainterHighQualityEnabler(p);
 	if (rotation) {
 		p.rotate(rotation);
 	}

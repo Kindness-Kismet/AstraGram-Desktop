@@ -8,10 +8,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "media/stories/media_stories_discard_prompt.h"
 
 #include "lang/lang_keys.h"
+#include "ui/ui_utility.h"
 #include "ui/widgets/menu/menu_add_action_callback.h"
 #include "ui/widgets/menu/menu_add_action_callback_factory.h"
 #include "ui/widgets/popup_menu.h"
 #include "styles/style_menu_icons.h"
+
 #include "styles/style_widgets.h"
 
 namespace Media::Stories {

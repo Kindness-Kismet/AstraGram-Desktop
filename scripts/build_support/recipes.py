@@ -41,7 +41,7 @@ STAGES: list[Stage] = [
         dependencies=[],
         commands=r"""git clone https://github.com/desktop-app/patches.git
 cd patches
-git checkout 8a28b8433af70771c3d101c776ad837a94bd47ec
+git checkout cb0462cbe5e54f7db94d91a5986ecd32ce65943b
 """,
     ),
     Stage(
@@ -193,11 +193,20 @@ move ossl_static.pdb out
         location="Libraries",
         version="0",
         dependencies=[],
-        commands=r"""git clone -b v1.5.2 https://github.com/xiph/opus.git
+        commands=r"""mkdir opus
 cd opus
+curl -fL -o opus.tar.gz https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz
+powershell -Command "if ((Get-FileHash opus.tar.gz -Algorithm SHA256).Hash -ne '6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1') { exit 1 }"
+tar -xzf opus.tar.gz --strip-components=1
+cmake -E rm opus.tar.gz
+SET "CFLAGS=/DUSE_WEIGHTS_FILE"
+SET "OPUS_NEON="
+if "%SPECIAL_TARGET%"=="winarm" SET "CFLAGS=/DUSE_WEIGHTS_FILE /D__ARM_NEON"
+if "%SPECIAL_TARGET%"=="winarm" SET "OPUS_NEON=-DOPUS_PRESUME_NEON=ON"
 cmake -B out . ^
 -DCMAKE_INSTALL_PREFIX=%LIBS_DIR%/local ^
--DOPUS_STATIC_RUNTIME=ON
+-DOPUS_STATIC_RUNTIME=ON ^
+-DOPUS_DRED=ON %OPUS_NEON%
 cmake --build out --config Debug
 cmake --build out --config Release
 cmake --install out --config Release
@@ -406,13 +415,11 @@ deactivate
         name="ffmpeg",
         location="Libraries",
         version="0",
-        dependencies=["patches/ffmpeg/*.patch", "patches/ffmpeg.patch", "patches/build_ffmpeg_win.sh"],
+        dependencies=["cache_keys/opus", "patches/ffmpeg/*.patch", "patches/ffmpeg.patch", "patches/build_ffmpeg_win.sh"],
         commands=r"""git clone -b release/8.1 https://github.com/FFmpeg/FFmpeg.git ffmpeg
 cd ffmpeg
 git checkout e22a4510c982b048945052bd6a503475014b7ba0
-for %%i in (..\patches\ffmpeg\*.patch) do (
-git apply "%%i" || exit /b 1
-)
+for /f "delims=" %%i in ('dir /b /a-d /on ..\patches\ffmpeg\*.patch') do (git apply "..\patches\ffmpeg\%%i" || exit /b 1)
 git apply ../patches/ffmpeg.patch
 SET PATH=%THIRDPARTY_DIR%\msys64\usr\bin;%PATH%
 SET CHERE_INVOKING=enabled_from_arguments
@@ -465,7 +472,7 @@ cmake --install . --config Release
         dependencies=[],
         commands=r"""git clone https://github.com/telegramdesktop/openal-soft.git
 cd openal-soft
-git checkout 00cb9b649c
+git checkout d9dc53ab10
 cmake -B build . ^
 -D LIBTYPE:STRING=STATIC ^
 -D FORCE_STATIC_VCRT=ON ^
@@ -618,10 +625,10 @@ cmake --install .
         name="tg_owt",
         location="Libraries",
         version="0",
-        dependencies=[],
+        dependencies=["cache_keys/opus"],
         commands=r"""git clone https://github.com/desktop-app/tg_owt.git
 cd tg_owt
-git checkout a9d098a8f126dff818889d56f4241d7d2aaac9c1
+git checkout a9aea5d1b0bb02a9646941906d671186e9b8bace
 git submodule update --init --recursive
 SET MOZJPEG_PATH=$LIBS_DIR/mozjpeg
 SET OPUS_PATH=$USED_PREFIX/include/opus

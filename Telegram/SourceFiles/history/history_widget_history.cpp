@@ -6,6 +6,8 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "history/history_widget.h"
+
+#include "history/view/controls/history_view_channel_bar.h"
 #include "history/view/history_view_list_widget.h"
 #include "history/view/history_view_item_animation.h"
 #include "window/window_animation_snapshot.h"
@@ -462,6 +464,26 @@ void HistoryWidget::enqueueMessageHighlight(
 Ui::ChatPaintHighlight HistoryWidget::itemHighlight(
 		not_null<const HistoryItem*> item) const {
 	return _highlighter.state(item);
+}
+
+HistoryView::Element *HistoryWidget::closestLoadedView(MsgId id) const {
+	const auto migrated = _migrated && (id < 0) && (-id < ServerMaxMsgId);
+	const auto history = migrated ? _migrated : _history;
+	const auto target = migrated ? MsgId(-id) : id;
+	auto result = (HistoryView::Element*)nullptr;
+	for (const auto &block : history->blocks) {
+		for (const auto &view : block->messages) {
+			if (!view->data()->isRegular()
+				|| (_list->itemTop(view.get()) < 0)) {
+				continue;
+			}
+			result = view.get();
+			if (view->data()->id >= target) {
+				return result;
+			}
+		}
+	}
+	return result;
 }
 
 int HistoryWidget::itemTopForHighlight(
@@ -1263,8 +1285,14 @@ int HistoryWidget::countInitialScrollTop() {
 					|| item->hasUnreadPollVote())) {
 				session().api().markContentsRead(item);
 			}
+			if (_showAtMsgParams.silentMissingMessage) {
+				if (const auto view = closestLoadedView(_showAtMsgId)) {
+					return physicalScrollTop(itemTopForHighlight(view));
+				}
+			} else {
+				controller()->showToast(tr::lng_message_not_found(tr::now));
+			}
 			setMsgId(ShowAtUnreadMsgId);
-			controller()->showToast(tr::lng_message_not_found(tr::now));
 			return countInitialScrollTop();
 		} else {
 			const auto view = item->mainView();

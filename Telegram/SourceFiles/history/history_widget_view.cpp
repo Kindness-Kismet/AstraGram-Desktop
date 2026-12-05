@@ -6,6 +6,8 @@ For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "history/history_widget.h"
+
+#include "history/view/controls/history_view_channel_bar.h"
 #include "window/window_animation_snapshot.h"
 
 #include "extras/data/conversation_cache.h"
@@ -1113,14 +1115,21 @@ bool HistoryWidget::markingMessagesRead() const {
 	return markingContentsRead() && !session().supportMode();
 }
 
-bool HistoryWidget::markingContentsRead() const {
+bool HistoryWidget::countingReads() const {
+	return historyShown() && controller()->widget()->countingReads();
+}
+
+bool HistoryWidget::historyShown() const {
 	return _history
 		&& _list
 		&& _historyInited
 		&& !_firstLoadRequest
 		&& !_delayedShowAtRequest
-		&& !_showAnimation
-		&& controller()->widget()->markingAsRead();
+		&& !_showAnimation;
+}
+
+bool HistoryWidget::markingContentsRead() const {
+	return historyShown() && controller()->widget()->markingAsRead();
 }
 
 void HistoryWidget::checkActivation() {

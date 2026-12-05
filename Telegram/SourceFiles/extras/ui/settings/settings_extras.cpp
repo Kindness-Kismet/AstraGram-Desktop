@@ -98,7 +98,6 @@ public:
 		bool active,
 		Fn<void()> callback)
 	: ItemBase(parent, st)
-	, _dummyAction(Ui::CreateChild<QAction>(parent.get()))
 	, _user(user)
 	, _active(active)
 	, _st(st)
@@ -112,6 +111,7 @@ public:
 			+ _st.itemPadding.right();
 		setMinWidth(std::clamp(goodWidth, _st.widthMin, _st.widthMax));
 
+		setText(user->name());
 		setActionTriggered(std::move(callback));
 
 		paintRequest(
@@ -122,7 +122,6 @@ public:
 		enableMouseSelecting();
 	}
 
-	not_null<QAction*> action() const override { return _dummyAction; }
 	bool isEnabled() const override { return true; }
 
 protected:
@@ -161,7 +160,6 @@ private:
 			width());
 	}
 
-	const not_null<QAction*> _dummyAction;
 	UserData *_user = nullptr;
 	mutable Ui::PeerUserpicView _userpicView;
 	const bool _active = false;

@@ -85,14 +85,16 @@ QSize Document::countOptimalSize() {
 		const auto session = &history->session();
 		const auto transcribes = &session->api().transcribes();
 		const auto media = _parent->data()->media();
+		const auto restricted = !session->premium()
+			&& !transcribes->onDevice(_realParent);
 		if ((media && media->ttlSeconds())
 			|| IsHostedInstantViewMedia(_parent)
 			|| _realParent->isScheduled()
 			|| _realParent->isAdminLogEntry()
-			|| (!session->premium()
+			|| (restricted
 				&& !transcribes->freeFor(_realParent)
 				&& !transcribes->trialsSupport())
-			|| (!session->premium()
+			|| (restricted
 				&& _data->duration() > transcribes->trialsMaxLengthMs())) {
 			voice->transcribe = nullptr;
 			voice->transcribeText = {};
@@ -122,6 +124,8 @@ QSize Document::countOptimalSize() {
 				? tr::italic(tr::lng_audio_transcribe_long(tr::now))
 				: entry.failed
 				? tr::italic(tr::lng_attach_failed(tr::now))
+				: entry.unrecognized
+				? tr::italic(tr::lng_dictation_no_words(tr::now))
 				: TextWithEntities{ entry.result }.append(
 					pending
 						? Ui::Text::LottieEmoji(descriptor)
@@ -152,6 +156,9 @@ QSize Document::countOptimalSize() {
 						_parent->skipBlockHeight());
 				}
 			}
+		}
+		if (voice->playback) {
+			voice->playback->transcribeUnit = -1;
 		}
 	}
 

@@ -10,11 +10,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_td_common.h"
 
 #include "lang/lang_keys.h"
+#include "ui/text/text_custom_emoji.h"
 #include "ui/widgets/fields/input_field.h"
 #include "ui/widgets/buttons.h"
+#include "ui/wrap/fade_wrap.h"
 #include "ui/widgets/shadow.h"
 #include "ui/rect.h"
 #include "ui/ui_utility.h"
+
 #include "styles/style_chat_helpers.h"
 #include "styles/style_widgets.h"
 

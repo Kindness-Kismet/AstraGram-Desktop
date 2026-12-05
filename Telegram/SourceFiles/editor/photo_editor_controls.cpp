@@ -7,27 +7,28 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "editor/photo_editor_controls.h"
 
-#include "editor/audio_track_timeline.h"
 #include "editor/controllers/controllers.h"
+#include "editor/audio_track_timeline.h"
 #include "editor/editor_keys_legend.h"
 #include "editor/video_item_timeline.h"
 #include "lang/lang_keys.h"
 #include "lottie/lottie_icon.h"
 #include "ui/effects/round_checkbox.h"
 #include "ui/image/image_prepare.h"
-#include "ui/qt_object_factory.h"
+#include "ui/widgets/menu/menu_action.h"
+#include "ui/widgets/menu/menu_multiline_action.h"
 #include "ui/style/style_widget_color.h"
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/checkbox.h"
 #include "ui/widgets/labels.h"
-#include "ui/widgets/menu/menu_action.h"
-#include "ui/widgets/menu/menu_multiline_action.h"
 #include "ui/widgets/popup_menu.h"
 #include "ui/widgets/tooltip.h"
 #include "ui/wrap/fade_wrap.h"
 #include "ui/painter.h"
+#include "ui/qt_object_factory.h"
 #include "ui/rect.h"
 #include "ui/ui_utility.h"
+
 #include "styles/style_editor.h"
 #include "styles/style_media_player.h" // mediaPlayerMenuCheck
 
@@ -55,9 +56,6 @@ public:
 
 	void setChecked(bool checked);
 
-	not_null<QAction*> action() const override;
-	bool isEnabled() const override;
-
 private:
 	int contentHeight() const override;
 	void paintEvent(QPaintEvent *e) override;
@@ -65,7 +63,6 @@ private:
 	const style::Menu &_st;
 	Ui::CheckView _check;
 	const base::unique_qptr<Ui::FlatLabel> _text;
-	const not_null<QAction*> _dummyAction;
 
 };
 
@@ -80,8 +77,7 @@ CheckAction::CheckAction(
 , _text(base::make_unique_q<Ui::FlatLabel>(
 	this,
 	rpl::single(text),
-	st::photoEditorMenuCheckLabel))
-, _dummyAction(Ui::CreateChild<QAction>(parent.get())) {
+	st::photoEditorMenuCheckLabel)) {
 	ItemBase::enableMouseSelecting();
 	setPreventClose(true);
 	_text->setAttribute(Qt::WA_TransparentForMouseEvents);
@@ -96,14 +92,6 @@ CheckAction::CheckAction(
 
 void CheckAction::setChecked(bool checked) {
 	_check.setChecked(checked, anim::type::normal);
-}
-
-not_null<QAction*> CheckAction::action() const {
-	return _dummyAction;
-}
-
-bool CheckAction::isEnabled() const {
-	return true;
 }
 
 int CheckAction::contentHeight() const {
@@ -129,7 +117,7 @@ public:
 	ShapeAction(
 		not_null<Ui::Menu::Menu*> parent,
 		const style::Menu &st,
-		not_null<QAction*> action,
+		const QString &text,
 		const style::icon *outline,
 		const style::icon *fill,
 		bool filled);
@@ -150,11 +138,11 @@ private:
 ShapeAction::ShapeAction(
 	not_null<Ui::Menu::Menu*> parent,
 	const style::Menu &st,
-	not_null<QAction*> action,
+	const QString &text,
 	const style::icon *outline,
 	const style::icon *fill,
 	bool filled)
-: Ui::Menu::Action(parent, st, action, nullptr, nullptr)
+: Ui::Menu::Action(parent, st, text, nullptr, nullptr, nullptr)
 , _outline(outline)
 , _fill(fill)
 , _filled(filled) {
@@ -231,7 +219,7 @@ public:
 	RoundCheckAction(
 		not_null<Ui::Menu::Menu*> parent,
 		const style::Menu &st,
-		not_null<QAction*> action,
+		const QString &text,
 		bool checked);
 
 	void setChecked(bool checked);
@@ -248,9 +236,9 @@ private:
 RoundCheckAction::RoundCheckAction(
 	not_null<Ui::Menu::Menu*> parent,
 	const style::Menu &st,
-	not_null<QAction*> action,
+	const QString &text,
 	bool checked)
-: Ui::Menu::Action(parent, st, action, nullptr, nullptr)
+: Ui::Menu::Action(parent, st, text, nullptr, nullptr, nullptr)
 , _check(st::photoEditorMenuRoundCheck, [=] { update(); })
 , _checked(checked) {
 	_check.setChecked(checked, anim::type::instant);
@@ -1161,7 +1149,7 @@ void PhotoEditorControls::showShapesMenu() {
 		auto item = base::make_unique_q<ShapeAction>(
 			menu->menu(),
 			menu->st().menu,
-			new QAction(text, menu),
+			text,
 			outline,
 			fill,
 			_shapesFilled);
@@ -1206,7 +1194,7 @@ void PhotoEditorControls::showShapesMenu() {
 	auto filled = base::make_unique_q<RoundCheckAction>(
 		menu->menu(),
 		menu->st().menu,
-		new QAction(tr::lng_photo_editor_shape_filled(tr::now), menu),
+		tr::lng_photo_editor_shape_filled(tr::now),
 		_shapesFilled);
 	const auto filledRaw = filled.get();
 	filled->setActionTriggered([=] {

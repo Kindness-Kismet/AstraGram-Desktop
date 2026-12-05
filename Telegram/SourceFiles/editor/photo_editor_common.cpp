@@ -7,10 +7,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "editor/photo_editor_common.h"
 
-#include "editor/editor_enhance.h"
 #include "editor/scene/scene.h"
 #include "editor/scene/scene_item_animated.h"
 #include "editor/video/video_clip.h"
+#include "editor/editor_enhance.h"
 #include "ui/painter.h"
 #include "ui/userpic_view.h"
 
@@ -33,7 +33,7 @@ constexpr auto kAnimatedMinDuration = crl::time(1000);
 	p.drawImage(-crop.topLeft(), image);
 	if (scene) {
 		p.setCompositionMode(QPainter::CompositionMode_SourceOver);
-		PainterHighQualityEnabler hq(p);
+		auto hq = PainterHighQualityEnabler(p);
 		scene->renderBaked(&p, QRectF(result.rect()), QRectF(crop));
 	}
 	return result;
@@ -120,7 +120,7 @@ QImage ImageModified(QImage image, const PhotoModifications &mods) {
 		}
 
 		Painter p(&image);
-		PainterHighQualityEnabler hq(p);
+		auto hq = PainterHighQualityEnabler(p);
 
 		mods.paint->renderBaked(&p, image.rect());
 	}
@@ -233,7 +233,7 @@ Media::Encode::Job ComposeAnimatedJob(
 		layer.fill(Qt::transparent);
 		{
 			auto p = Painter(&layer);
-			PainterHighQualityEnabler hq(p);
+			auto hq = PainterHighQualityEnabler(p);
 			scene->renderBaked(&p, QRectF(layer.rect()), QRectF(crop));
 		}
 		for (const auto item : normal) {

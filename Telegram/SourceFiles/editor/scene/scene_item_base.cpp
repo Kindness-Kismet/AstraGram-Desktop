@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "lang/lang_keys.h"
 #include "ui/widgets/popup_menu.h"
 #include "ui/painter.h"
+
 #include "styles/style_editor.h"
 #include "styles/style_menu_icons.h"
 
@@ -185,7 +186,7 @@ void ItemBase::paint(
 	if (!(option->state & QStyle::State_Selected)) {
 		return;
 	}
-	PainterHighQualityEnabler hq(*p);
+	auto hq = PainterHighQualityEnabler(*p);
 	const auto hasFocus = (option->state & QStyle::State_HasFocus);
 	p->setPen(hasFocus ? _pens.select : _pens.selectInactive);
 	p->drawRect(innerRect());

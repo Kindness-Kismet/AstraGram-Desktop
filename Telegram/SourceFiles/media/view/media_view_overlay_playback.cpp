@@ -43,7 +43,6 @@ namespace View {
 namespace {
 
 constexpr auto kOverlayLoaderPriority = 2;
-constexpr auto kFrameStepFallbackFps = 30.;
 
 // 顶栏放不下时收起部分按钮，保留名字和时间的可读宽度。
 constexpr auto kTopBarMinTextWidth = 96;
@@ -103,6 +102,7 @@ OverlayWidget::PipWrap::PipWrap(
 	HistoryItem *context,
 	VideoQuality quality,
 	std::shared_ptr<Streaming::Document> shared,
+	bool screenshotProtected,
 	FnMut<void()> closeAndContinue,
 	FnMut<void()> destroy)
 : delegate(parent, &document->session())
@@ -114,8 +114,10 @@ OverlayWidget::PipWrap::PipWrap(
 	context,
 	quality,
 	std::move(shared),
+	screenshotProtected,
 	std::move(closeAndContinue),
-	std::move(destroy)) {
+	std::move(destroy))
+, screenshotProtected(screenshotProtected) {
 }
 
 bool OverlayWidget::canInitStreaming() const {
@@ -128,7 +130,34 @@ bool OverlayWidget::initStreaming(const StartStreaming &startStreaming) {
 
 	if (_streamed) {
 		return true;
+	} else if (!prepareStreaming()) {
+		return false;
 	}
+
+	const auto continuing = startStreaming.continueStreaming
+		&& _pip
+		&& (_pip->wrapped.shared().get()
+			== _streamed->instance.shared().get());
+	if (startStreaming.continueStreaming) {
+		pipClosing();
+		_pip = nullptr;
+	}
+	if (!continuing
+		|| (!_streamed->instance.player().active()
+			&& !_streamed->instance.player().finished())) {
+		startStreamingPlayer(startStreaming);
+	} else {
+		if (_streamed->instance.player().ready()) {
+			markStreamedReady();
+		} else {
+			_streamed->ready = false;
+		}
+		updatePlaybackState();
+	}
+	return true;
+}
+
+bool OverlayWidget::prepareStreaming() {
 	initStreamingThumbnail();
 	if (!createStreamingObjects()) {
 		if (_document) {
@@ -157,26 +186,6 @@ bool OverlayWidget::initStreaming(const StartStreaming &startStreaming) {
 			.height = uint32(quality),
 		});
 	}, _streamed->instance.lifetime());
-
-	const auto continuing = startStreaming.continueStreaming
-		&& _pip
-		&& (_pip->wrapped.shared().get()
-			== _streamed->instance.shared().get());
-	if (startStreaming.continueStreaming) {
-		_pip = nullptr;
-	}
-	if (!continuing
-		|| (!_streamed->instance.player().active()
-			&& !_streamed->instance.player().finished())) {
-		startStreamingPlayer(startStreaming);
-	} else {
-		if (_streamed->instance.player().ready()) {
-			markStreamedReady();
-		} else {
-			_streamed->ready = false;
-		}
-		updatePlaybackState();
-	}
 	return true;
 }
 
@@ -190,8 +199,10 @@ void OverlayWidget::startStreamingPlayer(
 			markStreamedReady();
 			return;
 		}
+		pipClosing();
 		_pip = nullptr;
 	} else if (!player.paused() && !player.finished() && !player.failed()) {
+		pipClosing();
 		_pip = nullptr;
 	} else if (_pip && _streamed->withSound) {
 		return;
@@ -202,7 +213,7 @@ void OverlayWidget::startStreamingPlayer(
 		: _photo
 		? _photo->videoStartPosition()
 		: 0;
-	restartAtSeekPosition(_streamedPosition);
+	startStreamingAt(_streamedPosition);
 }
 
 void OverlayWidget::markStreamedReady() {
@@ -291,6 +302,9 @@ void OverlayWidget::initStreamingThumbnail() {
 
 void OverlayWidget::streamingReady(Streaming::Information &&info) {
 	markStreamedReady();
+	if (_frameStepPending) {
+		_frameStepThrottle.callOnce(0);
+	}
 	if (videoShown()) {
 		if (_document
 			&& _streamed
@@ -311,6 +325,9 @@ void OverlayWidget::streamingReady(Streaming::Information &&info) {
 		}
 	} else {
 		updateContentRect();
+	}
+	if (_streamed) {
+		updatePlaybackState();
 	}
 }
 
@@ -455,6 +472,7 @@ void OverlayWidget::handleStreamingUpdate(Streaming::Update &&update) {
 void OverlayWidget::handleStreamingError(Streaming::Error &&error) {
 	Expects(_document || _photo);
 
+	cancelPendingFrameSteps();
 	if (error == Streaming::Error::NotStreamable) {
 		if (_document) {
 			_document->setNotSupportsStreaming();
@@ -627,6 +645,7 @@ void OverlayWidget::playbackControlsRotate() {
 void OverlayWidget::playbackPauseResume() {
 	Expects(_streamed != nullptr);
 
+	cancelPendingFrameSteps();
 	_streamed->resumeOnCallEnd = false;
 	if (_streamed->instance.player().failed()) {
 		clearStreaming();
@@ -649,18 +668,28 @@ void OverlayWidget::playbackPauseResume() {
 	}
 }
 
+void OverlayWidget::cancelPendingFrameSteps() {
+	_frameStepThrottle.cancel();
+	_frameStepPending.reset();
+}
+
 void OverlayWidget::flushPendingFrameStep() {
 	if (!_streamed || !_frameStepPending) {
-		_frameStepThrottle.cancel();
 		return;
 	}
-	const auto fps = _streamed->instance.info().video.fps;
-	const auto stepMs = 1000.
-		/ ((fps > 0.) ? fps : kFrameStepFallbackFps);
-	const auto shift = crl::time(std::round(_frameStepPending * stepMs));
-	_frameStepPending = 0;
-	_streamingStartPaused = true;
-	seekRelativeTime(shift);
+	const auto &player = _streamed->instance.player();
+	if (!player.paused()) {
+		cancelPendingFrameSteps();
+		return;
+	} else if (!player.ready()) {
+		return;
+	}
+	const auto direction = *base::take(_frameStepPending);
+	const auto anchor = player.frameStepAnchor(direction);
+	if (!anchor) {
+		return;
+	}
+	startStreamingAt(player.videoPosition(), direction, anchor);
 	_frameStepThrottle.callOnce(kFrameStepThrottleMs);
 }
 
@@ -694,7 +723,15 @@ void OverlayWidget::restartAtProgress(float64 progress) {
 		duration * std::clamp(progress, 0., 1.));
 }
 
-void OverlayWidget::restartAtSeekPosition(crl::time position) {
+void OverlayWidget::startStreamingAt(crl::time position) {
+	cancelPendingFrameSteps();
+	startStreamingAt(position, Streaming::FrameSeek::None, std::nullopt);
+}
+
+void OverlayWidget::startStreamingAt(
+		crl::time position,
+		Streaming::FrameSeek frameSeek,
+		std::optional<int64> videoSeekPts) {
 	Expects(_streamed != nullptr);
 
 	// videoStart already reports the position of a new document
@@ -717,6 +754,8 @@ void OverlayWidget::restartAtSeekPosition(crl::time position) {
 			: crl::time(0)),
 		.hwAllowed = Core::App().settings().hardwareAcceleratedVideo(),
 		.seekable = !_stories,
+		.frameSeek = frameSeek,
+		.videoSeekPts = videoSeekPts,
 	};
 	if (!_streamed->withSound) {
 		options.mode = Streaming::Mode::Video;
@@ -729,6 +768,7 @@ void OverlayWidget::restartAtSeekPosition(crl::time position) {
 			? 1.
 			: Core::App().settings().videoPlaybackSpeed();
 		if (_pip) {
+			pipClosing();
 			_pip = nullptr;
 		}
 	}
@@ -736,7 +776,7 @@ void OverlayWidget::restartAtSeekPosition(crl::time position) {
 		options.speed = _speedBoostSpeed;
 	}
 	_streamed->instance.play(options);
-	if (_streamingStartPaused) {
+	if (_streamingStartPaused || frameSeek != Streaming::FrameSeek::None) {
 		_streamed->instance.pause();
 	} else {
 		playbackPauseMusic();
@@ -750,11 +790,21 @@ void OverlayWidget::restartAtSeekPosition(crl::time position) {
 	}
 }
 
+bool OverlayWidget::streamedDocumentLoadFailed() const {
+	Expects(_streamed != nullptr);
+
+	return _document
+		&& (_streamed->instance.player().failed()
+			== Streaming::Error::LoadFailed);
+}
+
 void OverlayWidget::playbackControlsSeekProgress(crl::time position) {
 	Expects(_streamed != nullptr);
 
 	if (!_streamed->instance.player().paused()
-		&& !_streamed->instance.player().finished()) {
+		&& !_streamed->instance.player().finished()
+		&& (_streamed->instance.player().failed()
+			!= Streaming::Error::LoadFailed)) {
 		_streamed->pausedBySeek = true;
 		playbackPauseResume();
 	}
@@ -763,9 +813,14 @@ void OverlayWidget::playbackControlsSeekProgress(crl::time position) {
 void OverlayWidget::playbackControlsSeekFinished(crl::time position) {
 	Expects(_streamed != nullptr);
 
-	_streamingStartPaused = !_streamed->pausedBySeek
-		&& !_streamed->instance.player().finished();
-	restartAtSeekPosition(position);
+	if (_streamed->instance.player().failed()
+		== Streaming::Error::LoadFailed) {
+		restartFailedStreamingAt(position);
+	} else {
+		_streamingStartPaused = !_streamed->pausedBySeek
+			&& !_streamed->instance.player().finished();
+		restartAtSeekPosition(position);
+	}
 	activateControls();
 }
 
@@ -905,14 +960,18 @@ void OverlayWidget::applyVideoQuality(VideoQuality value) {
 	if (!canInitStreaming() || !initStreaming(startStreaming)) {
 		redisplayContent();
 	} else {
-		if (_fullScreenVideo != wasFullScreen) {
-			_fullScreenVideo = wasFullScreen;
-			if (_streamed->controls) {
-				_streamed->controls->setInFullScreen(_fullScreenVideo);
-			}
-		}
-		refreshCaption();
+		restoreReplacedStreaming(wasFullScreen);
 	}
+}
+
+void OverlayWidget::restoreReplacedStreaming(bool wasFullScreen) {
+	if (_fullScreenVideo != wasFullScreen) {
+		_fullScreenVideo = wasFullScreen;
+		if (_streamed->controls) {
+			_streamed->controls->setInFullScreen(_fullScreenVideo);
+		}
+	}
+	refreshCaption();
 }
 
 void OverlayWidget::switchToPip() {
@@ -954,24 +1013,30 @@ void OverlayWidget::switchToPip() {
 		_message,
 		_quality,
 		_streamed->instance.shared(),
+		_screenshotProtected,
 		closeAndContinue,
-		[=] { _pip = nullptr; });
+		[=] {
+			pipClosing();
+			_pip = nullptr;
+		});
 
 	if (const auto raw = _message) {
 		raw->history()->owner().itemRemoved(
 		) | rpl::filter([=](not_null<const HistoryItem*> item) {
 			return (raw == item);
 		}) | rpl::on_next([=] {
-			_pip = nullptr;
-		}, _pip->lifetime);
-
-		Core::App().passcodeLockChanges(
-		) | rpl::filter(
-			rpl::mappers::_1
-		) | rpl::on_next([=] {
+			pipClosing();
 			_pip = nullptr;
 		}, _pip->lifetime);
 	}
+	Core::App().passcodeLockChanges(
+	) | rpl::filter(
+		rpl::mappers::_1
+	) | rpl::on_next([=] {
+		pipClosing();
+		_pip = nullptr;
+	}, _pip->lifetime);
+	_pipShown = computeShownMedia().window;
 
 	if (isHidden()) {
 		clearBeforeHide();
@@ -1128,7 +1193,7 @@ void OverlayWidget::refreshSystemMediaControls() {
 	} else {
 		_smtcSink->videoUpdate(video);
 	}
-	if (!_smtcThumbnailSet) {
+	if (!_screenshotProtected && !_smtcThumbnailSet) {
 		const auto cover = systemMediaControlsThumbnail();
 		if (!cover.isNull()) {
 			_smtcSink->videoSetThumbnail(cover);
@@ -1142,13 +1207,15 @@ QImage OverlayWidget::systemMediaControlsThumbnail() const {
 		return image ? image->original() : QImage();
 	};
 	auto result = QImage();
-	if (_videoCover && _videoCoverMedia) {
+	if (_videoCover
+		&& _videoCoverMedia
+		&& _videoCover == LookupVideoCover(_document, _message)) {
 		result = original(_videoCoverMedia->image(Data::PhotoSize::Large));
 		if (result.isNull()) {
 			result = original(
 				_videoCoverMedia->image(Data::PhotoSize::Small));
 		}
-	} else if (_documentMedia) {
+	} else if (_documentMedia && !_videoCover) {
 		result = original(_documentMedia->goodThumbnail());
 		if (result.isNull()) {
 			result = original(_documentMedia->thumbnail());

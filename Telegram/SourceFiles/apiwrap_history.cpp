@@ -17,11 +17,36 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "history/history_item.h"
 #include "main/main_session.h"
 
+namespace {
+
+[[nodiscard]] std::optional<MsgRange> HistorySearchedRange(
+		const Api::HistoryRequestResult &result,
+		MsgRange noSkipRange,
+		MsgId messageId,
+		Data::LoadDirection direction) {
+	if (result.type() == mtpc_messages_messagesNotModified) {
+		return std::nullopt;
+	}
+	auto searched = noSkipRange;
+	if (direction == Data::LoadDirection::Before) {
+		searched.till = std::min(searched.till, messageId - 1);
+	} else if (direction == Data::LoadDirection::After) {
+		searched.from = std::max(searched.from, messageId + 1);
+	}
+	if (searched.from > searched.till) {
+		return std::nullopt;
+	}
+	return searched;
+}
+
+} // namespace
+
 void ApiWrap::requestHistory(
 		not_null<History*> history,
 		MsgId messageId,
 		SliceType slice,
-		Fn<void(bool)> done) {
+		Fn<void(bool)> done,
+		Fn<void(const MTPmessages_Messages&)> received) {
 	const auto peer = history->peer;
 	const auto key = HistoryRequest{
 		peer,
@@ -29,8 +54,8 @@ void ApiWrap::requestHistory(
 		slice,
 	};
 	const auto [i, inserted] = _historyRequests.emplace(key);
-	if (done) {
-		i->second.push_back(std::move(done));
+	if (done || received) {
+		i->second.push_back({ std::move(done), std::move(received) });
 	}
 	if (!inserted) {
 		return;
@@ -83,6 +108,9 @@ void ApiWrap::requestHistory(
 				_historyRequests.remove(key);
 				_session->conversationCache().putHistory(networkQuery, result, fromCache);
 				auto parsed = Api::ParseHistoryResult(peer, messageId, slice, result);
+				const auto searchedRange = query.latest
+					? std::nullopt
+					: HistorySearchedRange(result, parsed.noSkipRange, messageId, slice);
 				auto fullCount = std::optional(parsed.fullCount);
 				if (query.latest) {
 					auto responseLast = MsgId();
@@ -101,13 +129,21 @@ void ApiWrap::requestHistory(
 						fullCount = std::nullopt;
 					}
 				}
-				history->messages().addSlice(
+				for (const auto &callback : callbacks) {
+					if (callback.received) {
+						callback.received(result);
+					}
+				}
+				history->messages().addReceivedSlice(
 					std::move(parsed.messageIds),
 					parsed.noSkipRange,
-					fullCount);
+					fullCount,
+					searchedRange);
 				finish();
 				for (const auto &callback : callbacks) {
-					callback(true);
+					if (callback.done) {
+						callback.done(true);
+					}
 				}
 			}).fail([=](const MTP::Error &error) {
 				const auto callbacks = base::take(_historyRequests[key]);
@@ -123,7 +159,9 @@ void ApiWrap::requestHistory(
 				}
 				finish();
 				for (const auto &callback : callbacks) {
-					callback(false);
+					if (callback.done) {
+						callback.done(false);
+					}
 				}
 			}).send();
 		});

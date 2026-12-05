@@ -7,21 +7,22 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "info/info_layer_widget.h"
 
+#include "core/application.h"
 #include "info/info_content_widget.h"
 #include "info/info_controller.h"
-#include "info/info_top_bar.h"
 #include "info/info_memento.h"
+#include "info/info_top_bar.h"
+#include "main/main_session.h"
 #include "info/media/info_media_widget.h"
-#include "ui/rp_widget.h"
-#include "ui/focus_persister.h"
 #include "ui/widgets/buttons.h"
 #include "ui/cached_round_corners.h"
+#include "ui/focus_persister.h"
+#include "ui/rp_widget.h"
+#include "window/main_window.h"
 #include "window/section_widget.h"
 #include "window/window_controller.h"
 #include "window/window_session_controller.h"
-#include "window/main_window.h"
-#include "main/main_session.h"
-#include "core/application.h"
+
 #include "styles/style_info.h"
 #include "styles/style_layers.h"
 
@@ -352,6 +353,18 @@ int LayerWidget::MinimalSupportedWidth() {
 	return st::infoMinimalWidth + minimalMargins;
 }
 
+QSize LayerWidget::MaxVisibleSize(QSize parent) {
+	const auto top = std::clamp(
+		parent.height() / 24,
+		st::infoLayerTopMinimal,
+		st::infoLayerTopMaximal);
+	return QSize(
+		std::min(
+			parent.width() - 2 * st::infoMinimalLayerMargin,
+			st::infoDesiredWidth),
+		parent.height() - top);
+}
+
 int LayerWidget::resizeGetHeight(int newWidth) {
 	if (!parentWidget() || !_contentWrap || !newWidth) {
 		return 0;
@@ -382,6 +395,7 @@ QRect LayerWidget::countGeometry(int newWidth) {
 	const auto &parentSize = parentWidget()->size();
 	const auto windowWidth = parentSize.width();
 	const auto windowHeight = parentSize.height();
+	const auto maxVisibleHeight = MaxVisibleSize(parentSize).height();
 	const auto newLeft = (windowWidth - newWidth) / 2;
 	// 内容不足时收缩居中，长内容滚动不能占用上下各 10% 的留白。
 	const auto margin = (windowHeight + 5) / 10;

@@ -7,11 +7,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "media/view/media_view_overlay_raster.h"
 
-#include "ui/painter.h"
 #include "media/stories/media_stories_view.h"
 #include "media/view/media_view_pip.h"
 #include "media/view/media_view_video_stream.h"
 #include "platform/platform_overlay_widget.h"
+#include "ui/painter.h"
+
 #include "styles/style_media_view.h"
 #include "styles/style_extras_styles.h"
 
@@ -278,7 +279,7 @@ void OverlayWidget::RendererSW::paintTransformedImage(
 		QRect rect,
 		int rotation,
 		const QRectF &sourceRect) {
-	PainterHighQualityEnabler hq(*_p);
+	auto hq = PainterHighQualityEnabler(*_p);
 	if (UsePainterRotation(rotation)) {
 		if (rotation) {
 			_p->save();
@@ -455,7 +456,7 @@ void OverlayWidget::RendererSW::validateOverControlImage() {
 	_overControlImage.fill(Qt::transparent);
 
 	Painter p(&_overControlImage);
-	PainterHighQualityEnabler hq(p);
+	auto hq = PainterHighQualityEnabler(p);
 	p.setPen(Qt::NoPen);
 	auto color = OverBackgroundColor();
 	color.setAlpha(alpha);

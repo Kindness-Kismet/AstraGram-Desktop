@@ -1,5 +1,7 @@
 #include "wallet/wallet_session_internal.h"
 
+#include "core/application.h"
+
 namespace Wallet {
 using namespace SessionDetails;
 
@@ -28,6 +30,11 @@ Session::Session(not_null<Main::Session*> session)
 , _servedClaims(std::make_unique<ServedClaims>()) {
 	vault().protectionChanges() | rpl::on_next([=] {
 		updateDeviceCustodyState(true);
+	}, _lifetime);
+	Core::App().proxyChanges(
+	) | rpl::on_next([=](const Core::Application::ProxyChange &) {
+		_stream->stop();
+		updateStream();
 	}, _lifetime);
 	rpl::merge(
 		_transferWalletIdentityChanges.events(),
@@ -138,6 +145,7 @@ void Session::setPanel(std::unique_ptr<Ui::SeparatePanel> panel) {
 		_stateApi.request(base::take(_waltBalanceRequestId)).cancel();
 		_waltBalanceRequested = false;
 		_existingWaltBalanceUrl = QString();
+		cancelStakingInfoRequest();
 		_windowSend.operationId.clear();
 	}
 }

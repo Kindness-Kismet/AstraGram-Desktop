@@ -7,42 +7,43 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "boxes/peer_list_box.h"
 
+#include "base/qt/qt_key_modifiers.h"
+#include "base/unixtime.h"
 #include "extras/features/window_material/window_material.h"
 #include "ui/style/style_widget_color.h"
 #include "boxes/peer_list_section_headers.h"
 #include "boxes/peer_list_section_index.h"
+#include "data/stickers/data_custom_emoji.h"
+#include "data/data_changes.h"
+#include "data/data_channel.h"
+#include "data/data_chat.h"
+#include "data/data_peer_values.h"
+#include "data/data_session.h"
 #include "history/history.h" // chatListNameSortKey.
+#include "lang/lang_keys.h"
 #include "main/session/session_show.h"
 #include "main/main_session.h"
 #include "mainwidget.h"
+#include "storage/file_download.h"
 #include "ui/effects/loading_element.h"
 #include "ui/effects/outline_segments.h"
-#include "ui/effects/round_checkbox.h"
 #include "ui/effects/ripple_animation.h"
+#include "ui/effects/round_checkbox.h"
+#include "ui/text/text_options.h"
 #include "ui/widgets/buttons.h"
-#include "ui/widgets/multi_select.h"
 #include "ui/widgets/labels.h"
+#include "ui/widgets/multi_select.h"
+#include "ui/widgets/popup_menu.h"
 #include "ui/widgets/scroll_area.h"
 #include "ui/widgets/selecting_scroll.h"
-#include "ui/widgets/popup_menu.h"
-#include "ui/empty_userpic.h"
 #include "ui/wrap/slide_wrap.h"
-#include "ui/text/text_options.h"
+#include "ui/empty_userpic.h"
 #include "ui/painter.h"
 #include "ui/ui_utility.h"
-#include "lang/lang_keys.h"
-#include "storage/file_download.h"
-#include "data/data_peer_values.h"
-#include "data/data_channel.h"
-#include "data/data_chat.h"
-#include "data/data_session.h"
-#include "data/data_changes.h"
-#include "data/stickers/data_custom_emoji.h"
-#include "base/qt/qt_key_modifiers.h"
-#include "base/unixtime.h"
-#include "styles/style_layers.h"
+
 #include "styles/style_boxes.h"
 #include "styles/style_dialogs.h"
+#include "styles/style_layers.h"
 #include "styles/style_widgets.h"
 
 #include <xxhash.h> // XXH64.
@@ -1122,7 +1123,7 @@ void PeerListRow::paintDisabledCheckUserpic(
 	}
 
 	{
-		PainterHighQualityEnabler hq(p);
+		auto hq = PainterHighQualityEnabler(p);
 
 		p.setPen(userpicBorderPen);
 		p.setBrush(Qt::NoBrush);
@@ -2522,6 +2523,25 @@ void PeerListContent::loadProfilePhotos() {
 			}
 		}
 	}
+}
+
+QRegion PeerListContent::changedUserpicRows(QRect clip) {
+	auto result = QRegion();
+	for (auto i = 0, count = shownRowsCount(); i != count; ++i) {
+		const auto index = RowIndex(i);
+		const auto top = getRowTop(index);
+		if (top > clip.bottom()) {
+			break;
+		} else if (top + _rowHeight <= clip.top()) {
+			continue;
+		}
+		const auto row = getRow(index);
+		if (row->userpicKeyChanged()) {
+			_rowsScrollCache.invalidate(row->id());
+			result += QRect(0, top, width(), _rowHeight) & clip;
+		}
+	}
+	return result;
 }
 
 void PeerListContent::invalidateLoadedUserpics() {

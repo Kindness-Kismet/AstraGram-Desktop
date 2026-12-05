@@ -7,9 +7,15 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #pragma once
 
+#include "base/unique_qptr.h"
+#include "ui/widgets/scroll_area.h"
 #include "ui/rp_widget.h"
 #include "info/downloads/info_downloads_common.h"
-#include "ui/widgets/scroll_area.h"
+
+namespace Ui {
+class VerticalLayout;
+class SearchFieldController;
+} // namespace Ui
 
 namespace Info {
 

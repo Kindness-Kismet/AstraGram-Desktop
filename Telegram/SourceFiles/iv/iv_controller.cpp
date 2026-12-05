@@ -9,12 +9,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "extras/features/window_material/window_material.h"
 #include "extras/ui/components/window_appearance.h"
 
-#include "base/event_filter.h"
 #include "base/platform/base_platform_info.h"
 #include "base/qt/qt_key_modifiers.h"
+#include "base/event_filter.h"
 #include "base/qt_signal_producer.h"
 #include "core/file_utilities.h"
 #include "lang/lang_keys.h"
+#include "styles/palette.h"
 #include "ui/chat/attach/attach_bot_webview.h"
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/labels.h"
@@ -24,7 +25,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/rect.h"
 #include "webview/webview_embed.h"
 #include "webview/webview_interface.h"
-#include "styles/palette.h"
+
 #include "styles/style_iv.h"
 #include "styles/style_payments.h"
 #include "styles/style_window.h"
@@ -329,7 +330,6 @@ void Controller::createWebview(const Webview::StorageId &storageId) {
 		showWebviewError();
 		return;
 	}
-	widget->show();
 
 	QObject::connect(widget, &QObject::destroyed, [=] {
 		if (!_webview) {
@@ -347,6 +347,7 @@ void Controller::createWebview(const Webview::StorageId &storageId) {
 			widget->setGeometry(QRect(QPoint(), size));
 		}
 	}, _container->lifetime());
+	widget->show();
 
 	raw->setNavigationPolicyHandler([=](const QString &uri, bool newWindow) {
 		Q_UNUSED(newWindow);

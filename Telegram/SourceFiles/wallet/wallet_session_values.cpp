@@ -323,6 +323,7 @@ bool HistoryTransferHidden(const TransferItem &item, int64 minNanos) {
 		|| (item.kind == Kind::PeerTransfer);
 	return transfer
 		&& (item.onchainGift == TransferOnchainGift::None)
+		&& (item.staking == TransferStaking::None)
 		&& TransferMagnitudeBelowMinimum(item.amountNano, minNanos);
 }
 

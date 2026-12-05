@@ -9,8 +9,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "data/data_document.h"
 #include "styles/style_file_preview.h"
-
 #include <range/v3/algorithm/contains.hpp>
+
 
 namespace Layout {
 

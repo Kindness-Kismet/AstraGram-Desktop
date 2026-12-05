@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "history/history_widget.h"
 
+#include "history/view/controls/history_view_channel_bar.h"
+
 #include "extras/ui/controls/attach_menu.h"
 #include "extras/ui/controls/attach_popup_menu.h"
 
@@ -726,6 +728,7 @@ void HistoryWidget::setHistory(History *history) {
 	if (_history) {
 		untrackThreadFieldVisibility();
 		unregisterDraftSources();
+		_draftHeldByRecording = false;
 		clearAllLoadRequests();
 		clearSupportPreloadRequest();
 		_historySponsoredPreloading.destroy();
@@ -866,7 +869,13 @@ void HistoryWidget::registerDraftSource() {
 	if (!editMsgId && isComposeBoxOpen()) {
 		return;
 	}
+	const auto key = editMsgId
+		? Data::DraftKey::LocalEdit(MsgId(), PeerId())
+		: Data::DraftKey::Local(MsgId(), PeerId());
 	const auto draft = [=] {
+		if (localDraftHeld() && !editMsgId) {
+			return Storage::MessageDraftFrom(_history->draft(key));
+		}
 		return Storage::MessageDraft{
 			(editMsgId
 				? FullReplyTo{ FullMsgId(peerId, editMsgId) }
@@ -882,9 +891,7 @@ void HistoryWidget::registerDraftSource() {
 	};
 	session().local().registerDraftSource(
 		_history,
-		(editMsgId
-			? Data::DraftKey::LocalEdit(MsgId(), PeerId())
-			: Data::DraftKey::Local(MsgId(), PeerId())),
+		key,
 		std::move(draftSource));
 }
 
@@ -1027,9 +1034,7 @@ void HistoryWidget::updateNotifyControls() {
 		return;
 	}
 
-	_muteUnmute->setText(Ui::Text::Upper(_history->muted()
-		? tr::lng_channel_unmute(tr::now)
-		: tr::lng_channel_mute(tr::now)));
+	HistoryView::UpdateMuteBarButton(_muteUnmute.data(), _history);
 	if (!session().data().notifySettings().silentPostsUnknown(_peer)) {
 		if (_silent) {
 			_silent->setChecked(

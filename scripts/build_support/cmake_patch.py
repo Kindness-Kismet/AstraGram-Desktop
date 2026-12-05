@@ -12,12 +12,10 @@ PYTHON_OPTION = "Python3_EXECUTABLE"
 _VARIABLES = ROOT / "cmake" / "variables.cmake"
 _VALIDATE = ROOT / "cmake" / "validate_special_target.cmake"
 _ROOT_LISTS = ROOT / "CMakeLists.txt"
-_CMARK = ROOT / "cmake" / "external" / "cmark_gfm" / "CMakeLists.txt"
 _WINDOWS_OPTIONS = ROOT / "cmake" / "options_win.cmake"
 _OPENSSL_COMMON = ROOT / "cmake" / "external" / "openssl" / "openssl_common" / "CMakeLists.txt"
 
 _MARKER = f"# {LIBS_LOC_OPTION} override"
-_CMARK_MARKER = "# cmark_gfm warnings off"
 # 目标是否带调试信息，由构建脚本的 --pdb 决定
 _HAS_DEBUG_INFO = "$<BOOL:$<GENEX_EVAL:$<TARGET_PROPERTY:MSVC_DEBUG_INFORMATION_FORMAT>>>"
 
@@ -87,48 +85,11 @@ if (NOT DESKTOP_APP_USE_PACKAGED AND WIN32 AND NOT {PYTHON_OPTION})
     set({PYTHON_OPTION} ${{CMAKE_CURRENT_SOURCE_DIR}}/../ThirdParty/python/Scripts/python)
 endif()"""
 
-_CMARK_ORIGINAL = """target_link_libraries(external_cmark_gfm
-INTERFACE
-    libcmark-gfm-extensions_static
-    libcmark-gfm_static
-)"""
-
-_CMARK_PATCHED = f"""{_CMARK_MARKER}
-add_library(external_cmark_gfm_warnings_off INTERFACE)
-if (MSVC)
-    target_compile_options(external_cmark_gfm_warnings_off
-    INTERFACE
-        /W0
-        /WX-
-    )
-else()
-    target_compile_options(external_cmark_gfm_warnings_off
-    INTERFACE
-        -w
-        -Wno-error
-    )
-endif()
-
-target_link_libraries(external_cmark_gfm
-INTERFACE
-    libcmark-gfm-extensions_static
-    libcmark-gfm_static
-)
-target_link_libraries(libcmark-gfm-extensions_static
-PRIVATE
-    external_cmark_gfm_warnings_off
-)
-target_link_libraries(libcmark-gfm_static
-PRIVATE
-    external_cmark_gfm_warnings_off
-)"""
-
 # (文件, 标记, 官方原文, patch 后文本)
 _PATCHES = (
     (_VARIABLES, _MARKER, _VARIABLES_ORIGINAL, _VARIABLES_PATCHED),
     (_VALIDATE, _MARKER, _VALIDATE_ORIGINAL, _VALIDATE_PATCHED),
     (_ROOT_LISTS, _MARKER, _ROOT_ORIGINAL, _ROOT_PATCHED),
-    (_CMARK, _CMARK_MARKER, _CMARK_ORIGINAL, _CMARK_PATCHED),
     (_WINDOWS_OPTIONS, _WINDOWS_DEBUG_MARKER, _WINDOWS_DEBUG_ORIGINAL, _WINDOWS_DEBUG_PATCHED),
     (_WINDOWS_OPTIONS, _WINDOWS_INCREMENTAL_MARKER, _WINDOWS_INCREMENTAL_ORIGINAL, _WINDOWS_INCREMENTAL_PATCHED),
     (_WINDOWS_OPTIONS, _WINDOWS_TRIM_MARKER, _WINDOWS_TRIM_ORIGINAL, _WINDOWS_TRIM_PATCHED),

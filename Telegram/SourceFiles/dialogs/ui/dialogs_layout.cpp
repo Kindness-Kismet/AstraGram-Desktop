@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "base/options.h"
 #include "base/unixtime.h"
 #include "core/ui_integration.h"
+#include "data/stickers/data_custom_emoji.h"
 #include "data/data_channel.h"
 #include "data/data_drafts.h"
 #include "data/data_folder.h"
@@ -21,33 +22,33 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_session.h"
 #include "data/data_thread.h"
 #include "data/data_user.h"
-#include "data/stickers/data_custom_emoji.h"
-#include "dialogs/dialogs_list.h"
-#include "dialogs/dialogs_three_state_icon.h"
-#include "dialogs/dialogs_quick_action.h"
 #include "dialogs/ui/dialogs_video_userpic.h"
+#include "dialogs/dialogs_list.h"
+#include "dialogs/dialogs_quick_action.h"
+#include "dialogs/dialogs_three_state_icon.h"
+#include "history/view/history_view_item_preview.h"
+#include "history/view/history_view_send_action.h"
 #include "history/history.h"
 #include "history/history_item.h"
 #include "history/history_item_components.h"
 #include "history/history_item_helpers.h"
 #include "history/history_unread_things.h"
-#include "history/view/history_view_item_preview.h"
-#include "history/view/history_view_send_action.h"
 #include "lang/lang_keys.h"
 #include "lottie/lottie_icon.h"
 #include "main/main_session.h"
 #include "storage/localstorage.h"
 #include "support/support_helper.h"
-#include "ui/empty_userpic.h"
-#include "ui/painter.h"
-#include "ui/rect.h"
-#include "ui/power_saving.h"
 #include "ui/text/format_values.h"
 #include "ui/text/text_options.h"
 #include "ui/text/text_utilities.h"
+#include "ui/empty_userpic.h"
+#include "ui/painter.h"
+#include "ui/power_saving.h"
+#include "ui/rect.h"
 #include "ui/unread_badge.h"
 #include "ui/unread_badge_paint.h"
 #include "ui/unread_counter_format.h"
+
 #include "styles/style_dialogs.h"
 #include "styles/style_dialogs_layout.h"
 #include "styles/style_widgets.h"
@@ -755,7 +756,7 @@ void PaintRow(
 				availableWidth,
 				context.width,
 				color,
-				context.paused)) {
+				context.now)) {
 			auto &cache = thread->cloudDraftTextCache();
 			if (cache.isEmpty()) {
 				using namespace TextUtilities;
@@ -973,6 +974,7 @@ void PaintRow(
 			.customEmojiRepaint = customEmojiRepaint,
 			.now = context.now,
 			.paused = context.paused,
+			.spam = (history && history->peer->isSpamMarked()),
 		});
 		rectForName.setWidth(rectForName.width() - badgeWidth);
 	};
@@ -1134,8 +1136,16 @@ void PaintRow(
 		}
 		p.setClipping(false);
 	}
-	if (const auto quick = context.quickActionContext;
-			quick && quick->ripple && quick->rippleFg) {
+	const auto quick = context.quickActionContext;
+	if (quick && quick->staticFeedback && quick->icon) {
+		const auto size = st::dialogsQuickActionRippleSize;
+		const auto x = style::RightToLeft()
+			? 0
+			: geometry.width() - size;
+		const auto rect = QRect(x, 0, size, geometry.height());
+		p.fillRect(rect, ResolveQuickActionBg(quick->label));
+		DrawQuickAction(p, rect, quick->icon.get(), quick->label);
+	} else if (quick && quick->ripple && quick->rippleFg) {
 		const auto ripple = ResolveQuickActionBg(quick->label);
 		const auto size = st::dialogsQuickActionRippleSize;
 		const auto x = geometry.width() - size;

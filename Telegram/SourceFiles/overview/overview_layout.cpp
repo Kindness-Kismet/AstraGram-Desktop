@@ -8,40 +8,44 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "overview/overview_layout.h"
 
 #include "extras/features/music_player/music_player_download.h"
-
-#include "overview/overview_checkbox.h"
-#include "overview/overview_layout_delegate.h"
 #include "apiwrap.h"
+#include "base/unixtime.h"
+#include "boxes/sticker_set_box.h"
 #include "core/application.h"
 #include "core/click_handler_types.h"
 #include "core/ui_integration.h" // TextContext
 #include "data/data_document.h"
+#include "data/data_document_media.h"
 #include "data/data_document_resolver.h"
-#include "data/data_session.h"
-#include "data/data_web_page.h"
+#include "data/data_file_click_handler.h"
 #include "data/data_peer.h"
 #include "data/data_photo_media.h"
 #include "data/data_document_media.h"
 #include "data/data_file_click_handler.h"
 #include "ui/boxes/confirm_box.h"
 #include "ui/controls/file_preview.h"
-#include "lang/lang_keys.h"
-#include "layout/layout_selection.h"
-#include "storage/file_upload.h"
-#include "main/main_session.h"
-#include "media/audio/media_audio.h"
-#include "media/player/media_player_instance.h"
-#include "storage/localstorage.h"
+#include "data/data_session.h"
+#include "data/data_web_page.h"
+// DrawThumbnailAsSongCover
+#include "history/view/media/history_view_document.h"
+#include "history/view/media/history_view_media_common.h"
+#include "history/view/history_view_cursor_state.h"
 #include "history/history.h"
 #include "history/history_item.h"
 #include "history/history_item_components.h"
 #include "history/history_item_helpers.h"
-#include "history/view/history_view_cursor_state.h"
-#include "history/view/media/history_view_media_common.h"
-#include "history/view/media/history_view_document.h" // DrawThumbnailAsSongCover
 #include "iv/iv_instance.h"
-#include "base/unixtime.h"
-#include "boxes/sticker_set_box.h"
+#include "lang/lang_keys.h"
+#include "layout/layout_selection.h"
+#include "main/main_session.h"
+#include "media/audio/media_audio.h"
+#include "media/player/media_player_instance.h"
+#include "media/media_common.h"
+#include "overview/overview_checkbox.h"
+#include "overview/overview_layout_delegate.h"
+#include "storage/file_upload.h"
+#include "storage/localstorage.h"
+#include "ui/boxes/confirm_box.h"
 #include "ui/effects/round_checkbox.h"
 #include "ui/image/image.h"
 #include "ui/text/format_song_document_name.h"
@@ -53,6 +57,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/power_saving.h"
 #include "ui/ui_utility.h"
 #include "window/window_session_controller.h"
+
 #include "styles/style_chat.h"
 #include "styles/style_chat_helpers.h"
 #include "styles/style_chat_style.h"
@@ -399,7 +404,7 @@ void Voice::paint(Painter &p, const QRect &clip, TextSelection selection, const 
 				{ .options = options });
 			p.drawPixmap(inner.topLeft(), thumb);
 		} else if (_data->hasThumbnail()) {
-			PainterHighQualityEnabler hq(p);
+			auto hq = PainterHighQualityEnabler(p);
 			p.setBrush(st::imageBg);
 			p.drawEllipse(inner);
 		}
@@ -476,7 +481,7 @@ void Voice::paint(Painter &p, const QRect &clip, TextSelection selection, const 
 			p.setBrush(selected ? st::msgFileInBgSelected : st::msgFileInBg);
 
 			{
-				PainterHighQualityEnabler hq(p);
+				auto hq = PainterHighQualityEnabler(p);
 				p.drawEllipse(style::rtlrect(unreadx + st::mediaUnreadSkip, statustop + st::mediaUnreadTop, st::mediaUnreadSize, st::mediaUnreadSize, _width));
 			}
 			captionLeft += st::mediaUnreadSkip + st::mediaUnreadSize;

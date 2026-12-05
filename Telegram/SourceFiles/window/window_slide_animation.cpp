@@ -11,6 +11,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/rp_widget.h"
 #include "ui/ui_utility.h"
 #include "ui/painter.h"
+
 #include "styles/style_basic.h"
 #include "styles/style_extras_styles.h"
 #include "styles/style_layers.h"

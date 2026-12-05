@@ -5,6 +5,8 @@ the official desktop application for the Telegram messaging service.
 For license and copyright information please follow this link:
 https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
+
+
 #ifdef _DEBUG
 #include "dialogs/dialogs_widget.h"
 
@@ -13,8 +15,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_authorization.h"
 #include "data/data_session.h"
 #include "data/data_user.h"
-#include "dialogs/dialogs_top_bar_suggestion.h"
 #include "dialogs/ui/dialogs_top_bar_suggestion_content.h"
+#include "dialogs/dialogs_top_bar_suggestion.h"
 #include "history/view/history_view_group_call_bar.h"
 #include "lang/lang_keys.h"
 #include "main/main_session.h"
@@ -22,11 +24,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/text/text_utilities.h"
 #include "ui/effects/credits_graphics.h"
 #include "ui/widgets/elastic_scroll.h"
+#include "ui/painter.h"
 #include "window/window_controller.h"
 #include "window/window_session_controller.h"
 #include "styles/style_chat_helpers.h"
 #include "styles/style_dialogs.h"
 #include "styles/style_userpic_button.h"
+
 
 namespace Dialogs {
 namespace {

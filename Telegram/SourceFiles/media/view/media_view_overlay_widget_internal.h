@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "media/view/media_view_overlay_widget.h"
 #include "media/view/media_view_pip.h"
 #include "media/view/media_view_playback_sponsored.h"
+#include "media/view/media_view_recognition_translation.h"
 #include "ui/effects/ripple_animation.h"
 #include "ui/item_text_options.h"
 #include "ui/painter.h"
@@ -166,6 +167,7 @@ struct OverlayWidget::PipWrap {
 		HistoryItem *context,
 		VideoQuality quality,
 		std::shared_ptr<Streaming::Document> shared,
+		bool screenshotProtected,
 		FnMut<void()> closeAndContinue,
 		FnMut<void()> destroy);
 
@@ -174,6 +176,7 @@ struct OverlayWidget::PipWrap {
 
 	PipDelegate delegate;
 	Pip wrapped;
+	bool screenshotProtected = false;
 	rpl::lifetime lifetime;
 };
 

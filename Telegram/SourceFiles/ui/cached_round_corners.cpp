@@ -13,7 +13,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/ui_utility.h"
 
 #include <map>
-
 #include "styles/style_chat.h"
 #include "styles/style_chat_helpers.h"
 #include "styles/style_layers.h"
@@ -42,7 +41,7 @@ std::map<
 	rect.fill(Qt::transparent);
 	{
 		auto p = QPainter(&rect);
-		PainterHighQualityEnabler hq(p);
+		auto hq = PainterHighQualityEnabler(p);
 
 		p.setCompositionMode(QPainter::CompositionMode_Source);
 		p.setPen(Qt::NoPen);

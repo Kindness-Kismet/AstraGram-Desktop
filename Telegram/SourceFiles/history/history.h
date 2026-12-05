@@ -7,14 +7,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #pragma once
 
-#include "data/data_types.h"
-#include "data/data_peer.h"
-#include "data/data_drafts.h"
-#include "data/data_thread.h"
-#include "history/view/history_view_send_action.h"
-#include "base/variant.h"
-#include "base/flat_set.h"
 #include "base/flags.h"
+#include "base/flat_set.h"
+#include "base/variant.h"
+#include "data/data_drafts.h"
+#include "data/data_peer.h"
+#include "data/data_thread.h"
+#include "data/data_types.h"
+#include "history/view/history_view_send_action.h"
 
 class History;
 class HistoryBlock;
@@ -264,7 +264,8 @@ public:
 	// 仅恢复离线列表排序，消息历史保持未加载，预览保持为空。
 	void restoreCachedChatListMetadata(TimeId date);
 	void unknownMessageDeleted(MsgId messageId);
-	[[nodiscard]] bool isUnknownMessageDeleted(MsgId messageId) const;
+	void rememberDeletedMessage(MsgId messageId);
+	[[nodiscard]] bool isMessageDeleted(MsgId messageId) const;
 	void applyDialogTopMessage(MsgId topMessageId);
 	[[nodiscard]] bool applyTopMessageHint(MsgId id, TimeId date);
 	[[nodiscard]] bool topMessageHintActive(MsgId id) const;
@@ -738,7 +739,7 @@ private:
 		Data::DraftKey,
 		std::unique_ptr<Data::ComposeStash>> _composeStashes;
 
-	base::flat_map<MsgId, TimeId> _unknownDeletedMessages;
+	base::flat_map<MsgId, TimeId> _deletedMessages;
 
 	QString _topPromotedMessage;
 	QString _topPromotedType;

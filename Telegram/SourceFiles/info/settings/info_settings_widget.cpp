@@ -9,8 +9,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "extras/features/window_material/window_material.h"
 
 #include "info/info_memento.h"
-#include "settings/settings_common_session.h"
 #include "menu/menu_send.h"
+#include "settings/settings_common_session.h"
 #include "ui/ui_utility.h"
 #include "styles/style_layers.h"
 

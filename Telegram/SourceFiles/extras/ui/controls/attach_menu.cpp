@@ -58,19 +58,6 @@ struct GroupItem {
 	bool enabled = true;
 };
 
-[[nodiscard]] not_null<QAction*> createAction(
-		not_null<Ui::Menu::Menu*> menu,
-		const QString &text,
-		Fn<void()> callback,
-		bool enabled) {
-	const auto result = Ui::Menu::CreateAction(
-		menu,
-		text,
-		std::move(callback));
-	result->setEnabled(enabled);
-	return result;
-}
-
 // 禁用时图标随文字置灰；分组标题右侧的箭头折叠时朝右，展开后朝下。
 class MenuItem final : public Ui::Menu::Action {
 public:
@@ -84,11 +71,13 @@ public:
 	: Action(
 		menu,
 		menu->st(),
-		createAction(menu, text, std::move(callback), enabled),
+		text,
+		std::move(callback),
 		enabled ? icon : nullptr,
 		enabled ? icon : nullptr)
 	, _disabledIcon(enabled ? nullptr : icon)
 	, _group(group) {
+		setEnabled(enabled);
 		if (!_group) {
 			return;
 		}

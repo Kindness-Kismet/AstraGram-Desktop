@@ -9,7 +9,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "extras/features/window_material/window_material.h"
 #include "ui/effects/radial_animation.h"
+#include "ui/color_contrast.h"
 #include "ui/painter.h"
+
 #include "styles/style_dialogs.h"
 #include "styles/style_dialogs_widget.h"
 #include "styles/style_widgets.h"

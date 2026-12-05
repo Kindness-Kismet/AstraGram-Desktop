@@ -57,6 +57,14 @@ public:
 	void keepAlive(not_null<PhotoData*> photo);
 	[[nodiscard]] int64 cachedBytes(not_null<DocumentData*> document) const;
 
+	void forgetFailed(
+		not_null<DocumentData*> document,
+		not_null<const Document*> shared,
+		not_null<const Reader*> reader,
+		bool keepForSave);
+	[[nodiscard]] std::shared_ptr<Reader> takeFailedReader(
+		not_null<DocumentData*> document);
+
 private:
 	void clearKeptAlive();
 
@@ -86,6 +94,9 @@ private:
 	base::flat_map<
 		not_null<DocumentData*>,
 		std::weak_ptr<Reader>> _fileReaders;
+	base::flat_map<
+		not_null<DocumentData*>,
+		std::weak_ptr<Reader>> _failedReaders;
 	base::flat_map<
 		not_null<DocumentData*>,
 		std::weak_ptr<Document>> _fileDocuments;

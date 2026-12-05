@@ -14,64 +14,66 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "api/api_suggest_post.h"
 #include "api/api_transcribes.h"
-#include "base/options.h"
 #include "base/qt/qt_key_modifiers.h"
+#include "base/options.h"
 #include "base/unixtime.h"
+#include "boxes/peers/tag_info_box.h"
+#include "boxes/premium_preview_box.h"
+#include "boxes/share_box.h"
 #include "core/application.h"
 #include "core/click_handler_types.h" // ClickHandlerContext
 #include "core/ui_integration.h"
 #include "core/update_checker.h"
-#include "history/view/history_view_cursor_state.h"
-#include "history/history_item_components.h"
-#include "history/history_item_helpers.h"
 #include "history/view/media/history_view_media_generic.h"
-#include "history/view/media/history_view_web_page.h"
 #include "history/view/media/history_view_suggest_decision.h"
+#include "history/view/media/history_view_web_page.h"
 #include "history/view/reactions/history_view_reactions.h"
 #include "history/view/reactions/history_view_reactions_button.h"
-#include "history/view/history_view_reply_button.h"
+#include "history/view/history_view_cursor_state.h"
 #include "history/view/history_view_group_call_bar.h" // UserpicInRow.
 #include "history/view/history_view_reply.h"
+#include "history/view/history_view_reply_button.h"
 #include "history/view/history_view_rich_quote.h"
-#include "history/view/history_view_transcribe_button.h"
 #include "history/view/history_view_summary_header.h"
+#include "history/view/history_view_transcribe_button.h"
 #include "history/view/history_view_view_button.h" // ViewButton.
+#include "history/view/history_view_visit_actions.h"
 #include "history/history.h"
+#include "history/history_item_components.h"
+#include "history/history_item_helpers.h"
 #include "iv/markdown/iv_markdown_article_text.h"
 #include "iv/markdown/iv_markdown_prepare_links.h"
 #include "iv/iv_instance.h"
 #include "iv/iv_rich_page.h"
-#include "boxes/premium_preview_box.h"
-#include "boxes/share_box.h"
-#include "boxes/peers/tag_info_box.h"
 #include "ui/chat/torn_edge.h"
 #include "ui/effects/reaction_fly_animation.h"
 #include "ui/effects/ripple_animation.h"
-#include "ui/text/text_utilities.h"
 #include "ui/text/text_custom_emoji.h"
 #include "ui/text/text_extended_data.h"
+#include "ui/text/text_utilities.h"
 #include "ui/power_saving.h"
 #include "ui/item_text_options.h"
 #include "ui/rect.h"
 //#include "ui/round_rect.h"
+#include "api/api_rich_tasks.h"
+#include "apiwrap.h"
 #include "data/components/factchecks.h"
 #include "data/components/sponsored_messages.h"
-#include "data/data_session.h"
-#include "data/data_user.h"
-#include "data/data_chat.h"
 #include "data/data_channel.h"
+#include "data/data_chat.h"
 #include "data/data_forum_topic.h"
 #include "data/data_message_reactions.h"
+#include "data/data_session.h"
+#include "data/data_user.h"
 #include "lang/lang_keys.h"
-#include "mainwidget.h"
 #include "main/main_session.h"
+#include "mainwidget.h"
 #include "settings/sections/settings_premium.h"
 #include "ui/text/text_options.h"
 #include "ui/painter.h"
 #include "ui/unread_badge.h"
 #include "window/window_session_controller.h"
-#include "apiwrap.h"
-#include "api/api_rich_tasks.h"
+
 #include "styles/style_chat.h"
 #include "styles/style_chat_helpers.h"
 #include "styles/style_chat_style.h"
@@ -839,7 +841,8 @@ void Message::activateRichPagePreparedLink(
 			Core::App().iv().openWithIvPreferred(
 				controller,
 				target,
-				context.other);
+				context.other,
+				VisitIvShownCallback(context.other));
 		} else {
 			UrlClickHandler::Open(target, context.other);
 		}
@@ -2633,7 +2636,7 @@ void Message::paintCommentsButton(
 		p.setBrush(stm->msgFileBg);
 
 		{
-			PainterHighQualityEnabler hq(p);
+			auto hq = PainterHighQualityEnabler(p);
 			p.drawEllipse(style::rtlrect(left + views->replies.textWidth + st::mediaUnreadSkip, textTop + st::mediaUnreadTop, st::mediaUnreadSize, st::mediaUnreadSize, width));
 		}
 	}
@@ -6324,7 +6327,7 @@ void Message::drawRightAction(
 	p.setPen(Qt::NoPen);
 	p.setBrush(st->msgServiceBg());
 	{
-		PainterHighQualityEnabler hq(p);
+		auto hq = PainterHighQualityEnabler(p);
 		const auto rect = style::rtlrect(
 			left,
 			top,

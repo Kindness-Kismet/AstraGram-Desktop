@@ -69,9 +69,7 @@ deactivate
 	"ffmpeg": r"""git clone -b release/8.1 https://github.com/FFmpeg/FFmpeg.git ffmpeg
 cd ffmpeg
 git checkout e22a4510c982b048945052bd6a503475014b7ba0
-for %%i in (..\patches\ffmpeg\*.patch) do (
-git apply "%%i" || exit /b 1
-)
+for /f "delims=" %%i in ('dir /b /a-d /on ..\patches\ffmpeg\*.patch') do (git apply "..\patches\ffmpeg\%%i" || exit /b 1)
 git apply ../patches/ffmpeg.patch
 SET PATH=%THIRDPARTY_DIR%\msys64\usr\bin;%PATH%
 SET CHERE_INVOKING=enabled_from_arguments

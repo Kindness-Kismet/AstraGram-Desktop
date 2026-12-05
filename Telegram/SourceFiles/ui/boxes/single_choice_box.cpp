@@ -9,6 +9,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "lang/lang_keys.h"
 #include "ui/widgets/option_list.h"
+
 #include "styles/style_layers.h"
 
 void SingleChoiceBox(

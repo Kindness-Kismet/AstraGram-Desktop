@@ -1,5 +1,7 @@
 #include "wallet/wallet_session_internal.h"
 
+#include "wallet/wallet_session_staking.h"
+
 namespace Wallet {
 using namespace SessionDetails;
 
@@ -162,6 +164,8 @@ void SetDirectedAmount(
 			// Withdrawal by direction, with the date and the amount. That
 			// is exactly the graceful degradation this constructor exists
 			// for, so no lang key is invented for it.
+		}, [&](const MTPDwalletTransactionPeerStaking &data) {
+			ReadStakingAction(result, data.vaction());
 		});
 		if (const auto nft = data.vnft()) {
 			if (auto record = CollectibleFromServer(session, *nft)) {

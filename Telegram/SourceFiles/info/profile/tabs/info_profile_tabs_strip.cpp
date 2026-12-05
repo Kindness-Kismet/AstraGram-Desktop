@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/painter.h"
 #include "ui/rect.h"
 #include "ui/ui_utility.h"
+
 #include "styles/style_basic.h"
 #include "styles/style_chat_helpers.h"
 #include "styles/style_info.h"
@@ -29,9 +30,13 @@ constexpr auto kVerticalScrollRest = crl::time(1000);
 
 } // namespace
 
-TabsStrip::TabsStrip(QWidget *parent, const style::ProfileTabsStrip &st)
+TabsStrip::TabsStrip(
+	QWidget *parent,
+	const style::ProfileTabsStrip &st,
+	WidthMode mode)
 : RpWidget(parent)
 , _st(st)
+, _mode(mode)
 , _lastCursorPosition(QCursor::pos()) {
 	setObjectName(u"profileTabsStrip"_q);
 	setMouseTracking(true);
@@ -220,6 +225,10 @@ void TabsStrip::scrollTo(float64 value) {
 }
 
 int TabsStrip::resizeGetHeight(int newWidth) {
+	if (_mode == WidthMode::Equal) {
+		layoutEqualButtons(newWidth);
+		return _buttons.empty() ? 0 : _st.height;
+	}
 	const auto interior = newWidth
 		- _st.margin.left()
 		- _st.margin.right()
@@ -231,6 +240,44 @@ int TabsStrip::resizeGetHeight(int newWidth) {
 		_scrollAnimation.stop();
 	}
 	return _buttons.empty() ? 0 : _st.height;
+}
+
+void TabsStrip::layoutEqualButtons(int newWidth) {
+	const auto count = int(_buttons.size());
+	const auto interior = std::max(
+		newWidth - rect::m::sum::h(_st.margin) - 2 * _st.skip,
+		0);
+	auto changed = false;
+	for (auto i = 0; i != count; ++i) {
+		auto &geometry = _buttons[i].geometry;
+		const auto left = interior * i / count;
+		const auto now = QRect(
+			left,
+			geometry.y(),
+			interior * (i + 1) / count - left,
+			geometry.height());
+		if (geometry != now) {
+			geometry = now;
+			changed = true;
+		}
+	}
+	_fullWidth = count ? interior : 0;
+	if (!changed) {
+		return;
+	}
+	for (auto &button : _buttons) {
+		button.ripple = nullptr;
+	}
+	_pressed = -1;
+	_pressx = 0;
+	_dragx = 0;
+	setSelected(-1);
+	_activeAnimation.stop();
+	_wasActive = -1;
+	if (_active >= 0) {
+		_activeFrom = _activeTo = highlightRect(_active);
+	}
+	invalidate();
 }
 
 bool TabsStrip::eventHook(QEvent *e) {
@@ -430,15 +477,29 @@ void TabsStrip::validateContent(QRect island) {
 	}
 	const auto textTop = (_buttons.front().geometry.height()
 		- _st.style.font->height) / 2;
+	const auto equal = (_mode == WidthMode::Equal);
 	for (auto i = 0, c = int(_buttons.size()); i != c; ++i) {
 		const auto &button = _buttons[i];
+		const auto &geometry = button.geometry;
+		const auto available = equal
+			? std::min(
+				button.text.maxWidth(),
+				std::max(
+					geometry.width() - rect::m::sum::h(_st.tabPadding),
+					0))
+			: button.text.maxWidth();
+		if (equal && !available) {
+			continue;
+		}
 		p.setPen(ExtrasUi::HorizontalTabs::foreground(_st.fg->c, activeWeight(i)));
+		const auto left = equal
+			? (geometry.width() - available) / 2
+			: _st.tabPadding.left();
 		button.text.draw(p, {
-			.position = origin
-				+ button.geometry.topLeft()
-				+ QPoint(_st.tabPadding.left(), textTop),
-			.availableWidth = button.text.maxWidth(),
+			.position = origin + geometry.topLeft() + QPoint(left, textTop),
+			.availableWidth = available,
 			.now = crl::now(),
+			.elisionLines = equal ? 1 : 0,
 		});
 	}
 

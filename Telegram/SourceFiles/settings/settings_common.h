@@ -7,13 +7,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #pragma once
 
-#include "ui/text/text_variant.h"
-#include "ui/rp_widget.h"
 #include "ui/widgets/buttons.h"
-#include "ui/round_rect.h"
 #include "base/object_ptr.h"
 #include "base/weak_qptr.h"
 #include "settings/settings_type.h"
+#include "ui/text/text_variant.h"
+#include "ui/round_rect.h"
+#include "ui/rp_widget.h"
 
 #include <any>
 

@@ -71,7 +71,6 @@ public:
 		bool checked,
 		Fn<void()> callback);
 
-	not_null<QAction*> action() const override;
 	bool isEnabled() const override;
 	void handleKeyPress(not_null<QKeyEvent*> e) override;
 
@@ -83,7 +82,6 @@ protected:
 private:
 	void paint(Painter &p);
 
-	const not_null<QAction*> _dummyAction;
 	const style::Menu &_st;
 	const TypeInfo _info;
 	const bool _checked = false;
@@ -98,7 +96,6 @@ TypeItem::TypeItem(
 	bool checked,
 	Fn<void()> callback)
 : ItemBase(parent, st)
-, _dummyAction(new QAction(parent))
 , _st(st)
 , _info(std::move(info))
 , _checked(checked)
@@ -108,6 +105,7 @@ TypeItem::TypeItem(
 	+ st::proxyTypeMenuItemSkip) {
 	setAcceptBoth(true);
 	fitToMenuWidth();
+	setText(_info.name);
 	setActionTriggered(std::move(callback));
 
 	paintRequest(
@@ -175,10 +173,6 @@ void TypeItem::paint(Painter &p) {
 		top,
 		width(),
 		st::proxyTypeFieldAboutFont->elided(_info.about, available));
-}
-
-not_null<QAction*> TypeItem::action() const {
-	return _dummyAction;
 }
 
 bool TypeItem::isEnabled() const {

@@ -7,12 +7,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "info/media/info_media_list_section.h"
 
-#include "storage/storage_shared_media.h"
 #include "layout/layout_selection.h"
+#include "storage/storage_shared_media.h"
 #include "ui/image/image_prepare.h"
-#include "ui/rect.h"
 #include "ui/painter.h"
+#include "ui/rect.h"
 #include "ui/rows_scroll_cache.h"
+
 #include "styles/style_chat_helpers.h"
 #include "styles/style_info.h"
 #include "styles/style_overview.h"

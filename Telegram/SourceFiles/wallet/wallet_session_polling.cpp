@@ -31,7 +31,13 @@ void Session::updatePollingState() {
 		_pollTimer.callEach(kPollInterval);
 		pollTick();
 	}
-	if (wanted && (_presence.current() == Presence::Ready)) {
+	updateStream();
+}
+
+void Session::updateStream() {
+	if (_pollTimer.isActive()
+		&& (_presence.current() == Presence::Ready)
+		&& StreamMayConnect()) {
 		_stream->start(_address);
 	} else {
 		_stream->stop();

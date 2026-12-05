@@ -8,14 +8,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "settings/settings_common.h"
 #include "settings/sections/settings_advanced.h"
 
-#include "settings/settings_common_session.h"
 #include "ui/boxes/dialog_layout.h"
-
 #include "api/api_global_privacy.h"
 #include "apiwrap.h"
-#include "base/call_delayed.h"
 #include "base/platform/base_platform_custom_app_icon.h"
 #include "base/platform/base_platform_info.h"
+#include "base/call_delayed.h"
 #include "base/screen_reader_state.h"
 #include "settings/sections/settings_auto_download.h"
 #include "boxes/connection_box.h"
@@ -36,13 +34,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "mtproto/facade.h"
 #include "mtproto/mtp_instance.h"
 #include "platform/platform_specific.h"
-#include "settings/settings_builder.h"
+#include "settings/sections/settings_chat.h"
 #include "settings/sections/settings_local_storage.h"
 #include "settings/sections/settings_main.h"
-#include "settings/sections/settings_chat.h"
+#include "settings/sections/settings_privacy_security.h"
+#include "settings/settings_builder.h"
+#include "settings/settings_common_session.h"
 #include "settings/settings_experimental.h"
 #include "settings/settings_power_saving.h"
-#include "settings/sections/settings_privacy_security.h"
 #include "storage/localstorage.h"
 #include "storage/storage_domain.h"
 #include "tray.h"
@@ -50,12 +49,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/boxes/single_choice_box.h"
 #include "ui/gl/gl_detection.h"
 #include "ui/layers/generic_box.h"
-#include "ui/painter.h"
-#include "ui/power_saving.h"
-#include "ui/rp_widget.h"
-#include "ui/screen_reader_mode.h"
-#include "ui/ui_utility.h"
-#include "ui/vertical_list.h"
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/checkbox.h"
 #include "ui/widgets/settings_toggle.h"
@@ -63,22 +56,28 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/widgets/option_list.h"
 #include "ui/wrap/slide_wrap.h"
 #include "ui/wrap/vertical_layout.h"
+#include "ui/painter.h"
+#include "ui/power_saving.h"
+#include "ui/rp_widget.h"
+#include "ui/screen_reader_mode.h"
+#include "ui/ui_utility.h"
+#include "ui/vertical_list.h"
 #include "window/window_controller.h"
 #include "window/window_saved_windows.h"
 #include "window/window_session_controller.h"
+
 #include "styles/style_layers.h"
 #include "styles/style_menu_icons.h"
 #include "styles/style_settings.h"
 
 #ifdef Q_OS_MACOS
 #include "base/platform/mac/base_confirm_quit.h"
+#include "platform/mac/window_title_settings_mac.h"
 #endif // Q_OS_MACOS
 
-#ifndef TDESKTOP_DISABLE_SPELLCHECK
 #include "boxes/dictionaries_manager.h"
 #include "chat_helpers/spellchecker_common.h"
 #include "spellcheck/platform/platform_spellcheck.h"
-#endif // !TDESKTOP_DISABLE_SPELLCHECK
 
 namespace Settings {
 namespace {
@@ -871,7 +870,6 @@ void BuildPerformanceSection(SectionBuilder &builder) {
 }
 
 void BuildSpellcheckerSection(SectionBuilder &builder) {
-#ifndef TDESKTOP_DISABLE_SPELLCHECK
 	const auto controller = builder.controller();
 	const auto session = builder.session();
 	const auto settings = &Core::App().settings();
@@ -939,7 +937,6 @@ void BuildSpellcheckerSection(SectionBuilder &builder) {
 	}
 
 	builder.addSkip();
-#endif // !TDESKTOP_DISABLE_SPELLCHECK
 }
 
 void BuildExportSection(SectionBuilder &builder) {

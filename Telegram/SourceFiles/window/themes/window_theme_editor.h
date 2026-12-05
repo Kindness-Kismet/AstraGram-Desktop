@@ -7,10 +7,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #pragma once
 
+#include "base/object_ptr.h"
 #include "data/data_cloud_themes.h"
 #include "window/themes/window_theme_editor_block.h"
 #include "ui/layers/box_content.h"
-#include "base/object_ptr.h"
 
 #include <QtCore/QSet>
 

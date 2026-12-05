@@ -57,6 +57,9 @@ struct FileReferenceAccumulator {
 	void push(const MTPTheme &data) {
 		push(data.data().vdocument());
 	}
+	void push(const MTPTranscriptionModel &data) {
+		push(data.data().vdocument());
+	}
 	void push(const MTPWebPageAttribute &data) {
 		data.match([&](const MTPDwebPageAttributeStory &data) {
 			push(data.vstory());
@@ -184,6 +187,7 @@ struct FileReferenceAccumulator {
 	void push(const MTPStoryItem &data) {
 		data.match([&](const MTPDstoryItem &data) {
 			push(data.vmedia());
+			push(data.vmusic());
 		}, [](const MTPDstoryItemDeleted &) {
 		}, [](const MTPDstoryItemSkipped &) {
 		});
@@ -390,6 +394,11 @@ UpdatedFileReferences GetFileReferences(
 }
 
 UpdatedFileReferences GetFileReferences(const MTPMessageMedia &data) {
+	return GetFileReferencesHelper(data);
+}
+
+UpdatedFileReferences GetFileReferences(
+		const MTPVector<MTPTranscriptionModel> &data) {
 	return GetFileReferencesHelper(data);
 }
 

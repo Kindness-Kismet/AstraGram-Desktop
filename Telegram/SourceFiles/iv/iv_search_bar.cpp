@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "chat_helpers/message_field.h"
 #include "extras/features/window_material/window_material.h"
 #include "lang/lang_keys.h"
+#include "styles/palette.h"
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/labels.h"
 #include "ui/search_field_controller.h"
@@ -18,7 +19,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "extras/ui/components/floating_surface.h"
 #include "ui/painter.h"
 
-#include "styles/palette.h"
 #include "styles/style_chat_helpers.h"
 #include "styles/style_iv.h"
 #include "styles/style_widgets.h"

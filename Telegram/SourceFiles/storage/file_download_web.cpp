@@ -7,9 +7,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "storage/file_download_web.h"
 
-#include "storage/cache/storage_cache_types.h"
 #include "base/timer.h"
 #include "base/weak_ptr.h"
+#include "storage/cache/storage_cache_types.h"
 
 #include <QtNetwork/QAuthenticator>
 
@@ -612,11 +612,10 @@ void webFileLoader::loadProgress(
 	_ready = ready;
 	if (!streamed.isEmpty()
 		&& !writeResultPart(_streamedOffset, bytes::make_span(streamed))) {
-		loadFailed();
-	} else {
-		_streamedOffset += streamed.size();
-		notifyAboutProgress();
+		return;
 	}
+	_streamedOffset += streamed.size();
+	notifyAboutProgress();
 }
 
 void webFileLoader::loadFinished(const QByteArray &data) {

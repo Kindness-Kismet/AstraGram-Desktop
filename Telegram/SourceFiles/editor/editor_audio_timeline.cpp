@@ -7,15 +7,17 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "editor/editor_audio_timeline.h"
 
-#include "editor/editor_audio_menu.h"
-#include "editor/photo_editor_common.h"
 #include "editor/video/video_segment_player.h"
 #include "editor/video/video_timeline_seeker.h"
+#include "editor/editor_audio_menu.h"
+#include "editor/photo_editor_common.h"
 #include "media/media_audio_waveform.h"
 #include "ui/controls/media_button.h"
 #include "ui/widgets/popup_menu.h"
 #include "ui/painter.h"
 #include "ui/rect.h"
+
+#include "styles/style_audio_disc_button.h"
 #include "styles/style_editor.h"
 
 #include <QtCore/QFileInfo>

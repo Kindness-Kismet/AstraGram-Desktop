@@ -50,6 +50,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "window/themes/window_theme.h"
 #include "window/section_widget.h"
 #include "window/window_session_controller.h"
+
 #include "styles/style_chat.h"
 #include "styles/style_chat_helpers.h"
 #include "styles/style_settings.h"
@@ -68,7 +69,6 @@ class Item final
 public:
 	Item(not_null<Ui::Menu::Menu*> parent, not_null<Data::Thread*> thread);
 
-	[[nodiscard]] not_null<QAction*> action() const override;
 	[[nodiscard]] bool isEnabled() const override;
 
 	[[nodiscard]] rpl::producer<ChatPreviewAction> actions() {
@@ -191,7 +191,6 @@ private:
 	bool cornerButtonsUnreadMayBeShown() override;
 	bool cornerButtonsHas(CornerButtonType type) override;
 
-	const not_null<QAction*> _dummyAction;
 	const not_null<Main::Session*> _session;
 	const not_null<Data::Thread*> _thread;
 	const std::shared_ptr<Data::RepliesList> _replies;
@@ -285,7 +284,6 @@ struct StatusFields {
 
 Item::Item(not_null<Ui::Menu::Menu*> parent, not_null<Data::Thread*> thread)
 : Ui::Menu::ItemBase(parent, st::previewMenu.menu)
-, _dummyAction(new QAction(parent))
 , _session(&thread->session())
 , _thread(thread)
 , _replies(thread->asTopic() ? thread->asTopic()->replies() : nullptr)
@@ -317,10 +315,6 @@ Item::Item(not_null<Ui::Menu::Menu*> parent, not_null<Data::Thread*> thread)
 	setupMarkRead();
 	setupBackground();
 	setupHistory();
-}
-
-not_null<QAction*> Item::action() const {
-	return _dummyAction;
 }
 
 bool Item::isEnabled() const {

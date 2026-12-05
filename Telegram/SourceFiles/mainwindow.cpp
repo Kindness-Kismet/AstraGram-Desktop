@@ -14,51 +14,52 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "extras/debug/window_focus.h"
 #endif
 
+#include "api/api_updates.h"
+#include "apiwrap.h"
+#include "base/options.h"
+#include "boxes/connection_box.h"
+#include "core/application.h"
+#include "core/sandbox.h"
 #include "data/data_document.h"
-#include "data/data_session.h"
 #include "data/data_document_media.h"
+#include "data/data_session.h"
 #include "dialogs/ui/dialogs_layout.h"
+#include "export/export_manager.h"
 #include "history/history.h"
 #include "history/history_drag_area.h"
-#include "ui/widgets/popup_menu.h"
-#include "ui/widgets/buttons.h"
-#include "ui/widgets/shadow.h"
-#include "ui/widgets/tooltip.h"
-#include "ui/effects/layer_backdrop.h"
-#include "ui/emoji_config.h"
-#include "ui/ui_utility.h"
-#include "lang/lang_cloud_manager.h"
-#include "lang/lang_instance.h"
-#include "core/sandbox.h"
-#include "core/application.h"
 #include "core/core_screenshot_protection.h"
-#include "export/export_manager.h"
 #include "inline_bots/bot_attach_web_view.h" // AttachWebView::cancel.
 #include "intro/intro_widget.h"
-#include "main/main_session.h"
+#include "lang/lang_cloud_manager.h"
+#include "lang/lang_instance.h"
 #include "main/main_account.h" // Account::sessionValue.
 #include "main/main_domain.h"
+#include "main/main_session.h"
 #include "media/audio/media_audio.h"
 #include "media/player/media_player_instance.h"
 #include "mainwidget.h"
-#include "ui/boxes/confirm_box.h"
-#include "boxes/connection_box.h"
-#include "storage/storage_account.h"
-#include "storage/localstorage.h"
-#include "apiwrap.h"
-#include "api/api_updates.h"
 #include "settings/settings_intro.h"
-#include "base/options.h"
+#include "storage/localstorage.h"
+#include "storage/storage_account.h"
+#include "ui/boxes/confirm_box.h"
+#include "ui/effects/layer_backdrop.h"
+#include "ui/widgets/buttons.h"
+#include "ui/widgets/popup_menu.h"
+#include "ui/widgets/shadow.h"
+#include "ui/widgets/tooltip.h"
+#include "ui/emoji_config.h"
+#include "ui/ui_utility.h"
 #include "wallet/wallet_panel.h"
-#include "window/notifications_manager.h"
 #include "window/themes/window_theme.h"
 #include "window/themes/window_theme_warning.h"
-#include "window/window_main_menu.h"
+#include "window/notifications_manager.h"
 #include "window/window_controller.h" // App::wnd.
+#include "window/window_main_menu.h"
+#include "window/window_media_preview.h"
 #include "window/window_session_controller.h"
 #include "window/window_setup_email.h"
-#include "window/window_media_preview.h"
 #include "window/window_shell_color.h"
+
 #include "styles/style_window.h"
 
 #include <QtGui/QWindow>
@@ -270,6 +271,7 @@ void MainWindow::setupPasscodeLock() {
 	if (_setupEmailLock) {
 		_setupEmailLock->hide();
 	}
+	checkActivation();
 	if (animated) {
 		_passcodeLock->showAnimated(std::move(oldContentCache), protectScreenshot);
 	} else {
@@ -303,11 +305,17 @@ void MainWindow::setupSetupEmailLock() {
 	}
 	if (_passcodeLock) {
 		_setupEmailLock->hide();
-	} else if (animated) {
-		_setupEmailLock->showAnimated(std::move(oldContentCache), protectScreenshot);
-	} else {
-		_setupEmailLock->showFinished();
-		setInnerFocus();
+	}
+	checkActivation();
+	if (!_passcodeLock) {
+		if (animated) {
+			_setupEmailLock->showAnimated(
+				std::move(oldContentCache),
+				protectScreenshot);
+		} else {
+			_setupEmailLock->showFinished();
+			setInnerFocus();
+		}
 	}
 	if (const auto sessionController = controller().sessionController()) {
 		sessionController->session().attachWebView().closeAll();
@@ -528,6 +536,9 @@ void MainWindow::ensureLayerCreated() {
 	if (const auto controller = sessionController()) {
 		controller->enableGifPauseReason(Window::GifPauseReason::Layer);
 	}
+	InvokeQueued(this, [=] {
+		checkActivation();
+	});
 }
 
 void MainWindow::destroyLayer() {
@@ -700,15 +711,23 @@ void MainWindow::themeUpdated(const Window::Theme::BackgroundUpdate &data) {
 }
 
 bool MainWindow::markingAsRead() const {
+	return contentShown()
+		&& (AutoScrollInactiveChat.value()
+			|| (isActive() && !_main->session().updates().isIdle()));
+}
+
+bool MainWindow::countingReads() const {
+	return contentShown() && isActive();
+}
+
+bool MainWindow::contentShown() const {
 	return _main
 		&& !_main->isHidden()
 		&& !_main->animatingShow()
 		&& !_layer
 		&& !isHidden()
 		&& !isMinimized()
-		&& windowHandle()->isExposed()
-		&& (AutoScrollInactiveChat.value()
-			|| (isActive() && !_main->session().updates().isIdle()));
+		&& windowHandle()->isExposed();
 }
 
 void MainWindow::checkActivation() {

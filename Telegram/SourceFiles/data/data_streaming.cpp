@@ -7,15 +7,15 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "data/data_streaming.h"
 
-#include "data/data_photo.h"
 #include "data/data_document.h"
-#include "data/data_session.h"
 #include "data/data_file_origin.h"
+#include "data/data_photo.h"
+#include "data/data_session.h"
+#include "media/streaming/media_streaming_document.h"
 #include "extras/data/media_cache_manager.h"
 #include "main/main_session.h"
 #include "media/streaming/media_streaming_loader.h"
 #include "media/streaming/media_streaming_reader.h"
-#include "media/streaming/media_streaming_document.h"
 
 namespace Data {
 namespace {
@@ -253,6 +253,37 @@ void Streaming::keepAlive(not_null<DocumentData*> document) {
 
 void Streaming::keepAlive(not_null<PhotoData*> photo) {
 	keepAlive(_photoDocuments, photo);
+}
+
+void Streaming::forgetFailed(
+		not_null<DocumentData*> document,
+		not_null<const Document*> shared,
+		not_null<const Reader*> reader,
+		bool keepForSave) {
+	const auto i = _fileDocuments.find(document);
+	if (i != end(_fileDocuments) && i->second.lock().get() == shared) {
+		if (keepForSave) {
+			keepAlive(document);
+		}
+		_fileDocuments.erase(i);
+	}
+	const auto j = _fileReaders.find(document);
+	if (j != end(_fileReaders)) {
+		const auto strong = j->second.lock();
+		if (strong.get() == reader) {
+			if (keepForSave
+				&& !PruneDestroyedAndSet(_failedReaders, document, strong)) {
+				_failedReaders.emplace_or_assign(document, strong);
+			}
+			_fileReaders.erase(j);
+		}
+	}
+}
+
+std::shared_ptr<Streaming::Reader> Streaming::takeFailedReader(
+		not_null<DocumentData*> document) {
+	const auto weak = _failedReaders.take(document);
+	return weak ? weak->lock() : nullptr;
 }
 
 void Streaming::clearKeptAlive() {

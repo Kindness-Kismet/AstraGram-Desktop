@@ -7,47 +7,49 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "boxes/peers/edit_peer_permissions_box.h"
 
-#include "lang/lang_keys.h"
-#include "history/admin_log/history_admin_log_filter.h"
-#include "core/ui_integration.h"
-#include "data/stickers/data_custom_emoji.h"
-#include "data/business/data_business_chatbots.h"
-#include "data/data_channel.h"
-#include "data/data_chat.h"
-#include "data/data_session.h"
+#include "apiwrap.h"
 #include "ui/boxes/dialog_layout.h"
-#include "ui/controls/slider_tick_labels.h"
-#include "ui/effects/toggle_arrow.h"
 #include "ui/wrap/padding_wrap.h"
-#include "ui/wrap/slide_wrap.h"
-#include "ui/wrap/vertical_layout.h"
-#include "ui/layers/generic_box.h"
-#include "ui/painter.h"
-#include "ui/vertical_list.h"
-#include "ui/widgets/labels.h"
-#include "ui/widgets/checkbox.h"
-#include "ui/widgets/buttons.h"
-#include "ui/widgets/continuous_sliders.h"
-#include "ui/text/text_utilities.h"
-#include "ui/toast/toast.h"
-#include "info/profile/info_profile_icon.h"
-#include "info/profile/info_profile_values.h"
 #include "boxes/peers/edit_participants_box.h"
 #include "boxes/peers/edit_peer_info_box.h"
 #include "boxes/edit_privacy_box.h"
-#include "settings/settings_power_saving.h"
-#include "window/window_session_controller.h"
-#include "window/window_controller.h"
+#include "core/ui_integration.h"
+#include "data/business/data_business_chatbots.h"
+#include "data/stickers/data_custom_emoji.h"
+#include "data/data_channel.h"
+#include "data/data_chat.h"
+#include "data/data_session.h"
+#include "history/admin_log/history_admin_log_filter.h"
+#include "info/profile/info_profile_icon.h"
+#include "info/profile/info_profile_values.h"
+#include "lang/lang_keys.h"
 #include "main/main_session.h"
 #include "mtproto/mtproto_config.h" // megagroupSizeMax
-#include "apiwrap.h"
 #include "settings/settings_common.h"
+#include "settings/settings_power_saving.h"
+#include "ui/controls/slider_tick_labels.h"
+#include "ui/effects/toggle_arrow.h"
+#include "ui/layers/generic_box.h"
+#include "ui/text/text_utilities.h"
+#include "ui/toast/toast.h"
+#include "ui/widgets/box_content_divider.h"
+#include "ui/widgets/buttons.h"
+#include "ui/widgets/checkbox.h"
+#include "ui/widgets/continuous_sliders.h"
+#include "ui/widgets/labels.h"
+#include "ui/wrap/slide_wrap.h"
+#include "ui/wrap/vertical_layout.h"
+#include "ui/painter.h"
+#include "ui/vertical_list.h"
+#include "window/window_controller.h"
+#include "window/window_session_controller.h"
+
 #include "styles/style_background_preview_box.h"
-#include "styles/style_edit_peer_members.h"
-#include "styles/style_layers.h"
 #include "styles/style_boxes.h"
 #include "styles/style_chat.h"
+#include "styles/style_edit_peer_members.h"
 #include "styles/style_info.h"
+#include "styles/style_layers.h"
 #include "styles/style_menu_icons.h"
 #include "styles/style_settings.h"
 
@@ -637,14 +639,27 @@ template <typename Flags>
 
 		const auto checkView = [&]() -> not_null<Ui::AbstractCheckView*> {
 			if (isInner) {
+				using Check = Ui::CheckView;
+				using Round = Ui::RoundCheckView;
+				using View = Ui::AbstractCheckView;
+				auto check = std::unique_ptr<View>();
+				if (descriptor.roundNestedCheckboxes) {
+					check = std::make_unique<Round>(
+						st::defaultCheck,
+						toggled);
+				} else {
+					check = std::make_unique<Check>(
+						st::defaultCheck,
+						toggled);
+				}
 				const auto checkbox = verticalLayout->add(
 					object_ptr<Ui::Checkbox>(
 						verticalLayout,
 						entry.label,
-						toggled,
 						(Settings::IsInCardGroup(verticalLayout)
 							? st::settingsCardCheckbox
-							: st::settingsCheckbox)),
+							: st::settingsCheckbox,
+						std::move(check))),
 					st.padding);
 				const auto button = Ui::CreateChild<Ui::RippleButton>(
 					verticalLayout.get(),

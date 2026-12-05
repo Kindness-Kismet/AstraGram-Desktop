@@ -9,10 +9,11 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "extras/features/window_material/window_material.h"
 #include "ui/text/text.h"
-#include "styles/style_profile.h"
-#include "styles/style_info.h"
+
 #include "styles/style_chat.h"
 #include "styles/style_dialogs.h"
+#include "styles/style_info.h"
+#include "styles/style_profile.h"
 
 #include <QGraphicsOpacityEffect>
 

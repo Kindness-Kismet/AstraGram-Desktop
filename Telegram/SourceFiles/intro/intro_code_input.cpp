@@ -10,11 +10,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "extras/features/window_material/window_material.h"
 
 #include "lang/lang_keys.h"
-#include "ui/abstract_button.h"
 #include "ui/effects/shake_animation.h"
+#include "ui/widgets/popup_menu.h"
+#include "ui/abstract_button.h"
 #include "ui/painter.h"
 #include "ui/rect.h"
-#include "ui/widgets/popup_menu.h"
+
 #include "styles/style_basic.h"
 #include "styles/style_intro.h"
 #include "styles/style_layers.h" // boxRadius

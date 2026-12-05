@@ -5,7 +5,7 @@
 
 namespace ExtrasUi {
 
-class ChatSurfaceButton final : public Ui::FlatButton {
+class ChatSurfaceButton : public Ui::FlatButton {
 public:
 	ChatSurfaceButton(
 		QWidget *parent,

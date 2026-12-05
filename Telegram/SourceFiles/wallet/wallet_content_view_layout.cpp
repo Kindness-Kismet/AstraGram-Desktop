@@ -52,7 +52,7 @@ void AddIslandRowLabel(
 	) | rpl::on_next(updateLabelGeometry, label->lifetime());
 }
 
-void Content::setupInfoIsland() {
+void Content::setupInfoIsland(not_null<StakingCountdown*> staking) {
 	auto owned = object_ptr<InfoIsland>(_pinnedInner);
 	const auto island = owned.data();
 	const auto wrap = _pinnedInner->add(
@@ -64,6 +64,7 @@ void Content::setupInfoIsland() {
 	setupWaltEntry(island);
 	setupEarningsEntry(island);
 	setupOldWalletEntry(island);
+	AddStakingPendingEntry(island, _show, staking);
 	wrap->toggleOn(island->anyShownValue(), anim::type::normal);
 }
 

@@ -14,16 +14,20 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "settings/settings_key_navigation.h"
 #include "settings/settings_card_layout.h"
 #include "ui/effects/animations.h"
-#include "ui/painter.h"
+#include "ui/effects/premium_star_particles.h"
+#include "ui/text/text_entity.h"
+#include "ui/widgets/fields/input_field.h"
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/checkbox.h"
 #include "ui/widgets/continuous_sliders.h"
 #include "ui/widgets/elastic_scroll.h"
-#include "ui/widgets/fields/input_field.h"
 #include "ui/widgets/labels.h"
 #include "ui/widgets/scroll_area.h"
 #include "ui/wrap/vertical_layout.h"
-#include "ui/text/text_entity.h"
+#include "ui/painter.h"
+#include "ui/rect.h"
+#include "ui/search_field_controller.h"
+
 #include "styles/style_edit_peer_members.h"
 #include "styles/style_info.h"
 #include "styles/style_menu_icons.h"
@@ -31,6 +35,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_widgets.h"
 
 #include <QAction>
+#include <QtSvg/QSvgRenderer>
 #include <QtCore/QEvent>
 
 namespace Settings {
@@ -136,14 +141,14 @@ HighlightOverlay::HighlightOverlay(
 		switch (_args.shape) {
 		case HighlightShape::Rect:
 			if (_args.radius > 0) {
-				PainterHighQualityEnabler hq(p);
+				auto hq = PainterHighQualityEnabler(p);
 				p.drawRoundedRect(r, _args.radius, _args.radius);
 			} else {
 				p.drawRect(r);
 			}
 			break;
 		case HighlightShape::Ellipse:
-			PainterHighQualityEnabler hq(p);
+			auto hq = PainterHighQualityEnabler(p);
 			p.drawEllipse(r);
 			break;
 		}
@@ -415,7 +420,7 @@ void Icon::paint(QPainter &p, int x, int y) const {
 	if (_background) {
 		_background->paint(p, { { x, y }, _icon->size() });
 	} else if (_backgroundBrush) {
-		PainterHighQualityEnabler hq(p);
+		auto hq = PainterHighQualityEnabler(p);
 		p.setPen(Qt::NoPen);
 		p.setBrush(_backgroundBrush->second);
 		p.drawRoundedRect(

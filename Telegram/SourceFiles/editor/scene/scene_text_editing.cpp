@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "editor/scene/scene_item_text.h"
 #include "lang/lang_keys.h"
 #include "ui/painter.h"
+
 #include "styles/style_editor.h"
 
 #include <QApplication>
@@ -131,7 +132,7 @@ private:
 				std::move(lines),
 				_fontSize);
 			painter->save();
-			PainterHighQualityEnabler hq(*painter);
+			auto hq = PainterHighQualityEnabler(*painter);
 			painter->setPen(Qt::NoPen);
 			painter->setBrush(bg);
 			painter->drawPath(path);
@@ -164,7 +165,7 @@ private:
 			std::move(lines),
 			_fontSize);
 		painter->save();
-		PainterHighQualityEnabler hq(*painter);
+		auto hq = PainterHighQualityEnabler(*painter);
 		painter->setPen(Qt::NoPen);
 		painter->setBrush(bg);
 		painter->drawPath(path);

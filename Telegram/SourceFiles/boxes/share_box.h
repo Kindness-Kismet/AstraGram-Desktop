@@ -7,13 +7,13 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #pragma once
 
-#include "ui/layers/box_content.h"
 #include "base/timer.h"
 #include "history/view/history_view_schedule_box.h"
+#include "mtproto/sender.h"
 #include "ui/chat/forward_options_box.h"
 #include "ui/effects/animations.h"
 #include "ui/effects/round_checkbox.h"
-#include "mtproto/sender.h"
+#include "ui/layers/box_content.h"
 
 class History;
 
@@ -59,6 +59,7 @@ class SlideWrap;
 class PopupMenu;
 } // namespace Ui
 
+class ShareTopicGrid;
 class ShareBox;
 
 struct ShareBoxStyleOverrides {
@@ -198,6 +199,9 @@ private:
 
 	class Inner;
 	QPointer<Inner> _inner;
+	QPointer<ShareTopicGrid> _topics;
+	QString _recipientQuery;
+	rpl::variable<QString> _destinationTitle;
 
 	bool _hasSelected = false;
 	rpl::variable<QString> _copyLinkText;

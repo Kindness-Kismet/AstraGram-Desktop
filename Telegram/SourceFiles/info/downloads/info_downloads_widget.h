@@ -7,9 +7,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #pragma once
 
-#include "info/info_content_widget.h"
 #include "info/downloads/info_downloads_common.h"
 #include "info/media/info_media_widget.h"
+#include "info/info_content_widget.h"
 
 namespace Info::Downloads {
 

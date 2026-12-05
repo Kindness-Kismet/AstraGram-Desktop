@@ -33,6 +33,7 @@ constexpr auto kLanguageCodesFormat = qint32(1);
 struct SerializedLanguageCodes {
 	QStringList skipped;
 	QString target;
+	bool sendSilentByDefault = false;
 };
 
 // 可选尾部损坏时保留旧字段，避免整份设置被重置。
@@ -61,6 +62,12 @@ struct SerializedLanguageCodes {
 	stream >> result.target;
 	if (stream.status() != QDataStream::Ok) {
 		return std::nullopt;
+	}
+	if (!stream.atEnd()) {
+		auto silent = qint32();
+		stream >> silent;
+		result.sendSilentByDefault = (stream.status() == QDataStream::Ok)
+			&& (silent == 1);
 	}
 	return result;
 }
@@ -458,7 +465,8 @@ QByteArray Settings::serialize() const {
 			[](int sum, const QString &code) {
 				return sum + Serialize::stringSize(code);
 			})
-		+ Serialize::stringSize(translateToCode);
+		+ Serialize::stringSize(translateToCode)
+		+ sizeof(qint32); // _sendSilentByDefault
 
 	auto result = QByteArray();
 	result.reserve(size);
@@ -641,7 +649,7 @@ QByteArray Settings::serialize() const {
 		for (const auto &code : skipTranslationLanguageCodes) {
 			stream << code;
 		}
-		stream << translateToCode;
+		stream << translateToCode << qint32(_sendSilentByDefault ? 1 : 0);
 	}
 
 	Ensures(result.size() == size);
@@ -1486,6 +1494,7 @@ bool Settings::addFromSerialized(
 	_chatFiltersHorizontal = (chatFiltersHorizontal == 1);
 	_quickDialogAction = Dialogs::Ui::QuickDialogAction(quickDialogAction);
 	_notificationsVolume = notificationsVolume;
+	_sendSilentByDefault = languageCodes && languageCodes->sendSilentByDefault;
 	return true;
 }
 
@@ -1880,6 +1889,7 @@ void Settings::resetOnLastLogout() {
 	_lastSeenWarningSeen = false;
 	_sendFilesWay = Ui::SendFilesWay();
 	//_sendSubmitWay = Ui::InputSubmitSettings::Enter;
+	_sendSilentByDefault = false;
 	_soundOverrides = {};
 
 	_noWarningExtensions.clear();

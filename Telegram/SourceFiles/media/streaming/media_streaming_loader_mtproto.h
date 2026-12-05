@@ -8,9 +8,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #pragma once
 
 #include "base/timer.h"
+#include "data/data_file_origin.h"
 #include "media/streaming/media_streaming_loader.h"
 #include "mtproto/sender.h"
-#include "data/data_file_origin.h"
 #include "storage/download_manager_mtproto.h"
 #include "storage/cache/storage_cache_types.h"
 
@@ -55,10 +55,12 @@ private:
 	bool readyToRequest() const override;
 	int64 takeNextRequestOffset() override;
 	bool feedPart(int64 offset, const QByteArray &bytes) override;
+	void requeueOffset(int64 offset) override;
 	void cancelOnFail() override;
 
 	void cancelForOffset(int64 offset);
 	void addToQueueWithPriority();
+	[[nodiscard]] bool havePendingWork() const;
 
 	void checkStats();
 
@@ -70,6 +72,7 @@ private:
 	PriorityQueue _requested;
 	QByteArray _cachedFile;
 	bool _cacheReadPending = false;
+	base::flat_map<int64, int> _sentPriorities;
 	rpl::event_stream<LoadedPart> _parts;
 	rpl::event_stream<SpeedEstimate> _speedEstimate;
 

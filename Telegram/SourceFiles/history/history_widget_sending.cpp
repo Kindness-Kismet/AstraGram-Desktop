@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "history/history_widget.h"
 
+#include "history/view/controls/history_view_channel_bar.h"
+
 #include "api/api_compose_with_ai.h"
 #include "api/api_editing.h"
 #include "api/api_bot.h"
@@ -578,6 +580,9 @@ void HistoryWidget::sendVoice(const VoiceToSend &data) {
 	}
 
 	const auto withPaymentApproved = [=](int approved) {
+		if (data.outdated && data.outdated()) {
+			return;
+		}
 		auto copy = data;
 		copy.options.starsApproved = approved;
 		sendVoice(copy);
@@ -599,6 +604,9 @@ void HistoryWidget::sendVoice(const VoiceToSend &data) {
 		data.videoSource,
 		action);
 	_voiceRecordBar->clearListenState();
+	if (_draftHeldByRecording) {
+		applyDraft();
+	}
 }
 
 void HistoryWidget::send(Api::SendOptions options) {
@@ -630,7 +638,8 @@ void HistoryWidget::send(Api::SendOptions options) {
 		_field->getTextWithAppliedMarkdown(),
 		true,
 		options,
-		nullptr);
+		nullptr,
+		true);
 }
 
 void HistoryWidget::sendRichDraft(
@@ -755,7 +764,8 @@ void HistoryWidget::sendTextWithTags(
 		TextWithTags textWithTags,
 		bool useWebPageDraft,
 		Api::SendOptions options,
-		Fn<void()> done) {
+		Fn<void()> done,
+		bool fromField) {
 	if (!options.scheduled) {
 		_cornerButtons.clearReplyReturns();
 	}
@@ -795,6 +805,10 @@ void HistoryWidget::sendTextWithTags(
 	session().api().sendMessage(std::move(message), nextLocalMessageId);
 	_justMarkingAsRead = false;
 
+	const auto created = session().data().message(_peer, nextLocalMessageId);
+	const auto key = Data::DraftKey::Local(MsgId(), PeerId());
+	const auto sent = (fromField && created) ? &textWithTags : nullptr;
+	HistoryView::Controls::DropSentDraft(_history, key, _field, sent);
 	clearFieldText();
 	if (_preview) {
 		_preview->apply({ .removed = true });
@@ -917,8 +931,12 @@ void HistoryWidget::joinChannel() {
 	if (!_peer || !_peer->isChannel() || !isJoinChannel()) {
 		updateControlsVisibility();
 		return;
+	} else if (!HistoryView::HandleChannelBarClick(
+			_joinChannel.data(),
+			_history,
+			controller()->uiShow())) {
+		session().api().joinChannel(_peer->asChannel());
 	}
-	session().api().joinChannel(_peer->asChannel());
 }
 
 void HistoryWidget::toggleMuteUnmute() {

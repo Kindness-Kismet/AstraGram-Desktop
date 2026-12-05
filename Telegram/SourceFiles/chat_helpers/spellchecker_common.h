@@ -7,10 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #pragma once
 
-#ifndef TDESKTOP_DISABLE_SPELLCHECK
-
-#include "storage/storage_cloud_blob.h"
 #include "base/unique_qptr.h"
+#include "storage/storage_cloud_blob.h"
 
 namespace Main {
 class Session;
@@ -77,5 +75,3 @@ std::shared_ptr<base::unique_qptr<DictLoader>> GlobalLoader();
 rpl::producer<int> GlobalLoaderChanged();
 
 } // namespace Spellchecker
-
-#endif // !TDESKTOP_DISABLE_SPELLCHECK

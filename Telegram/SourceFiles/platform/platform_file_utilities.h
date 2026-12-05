@@ -22,6 +22,8 @@ bool UnsafeShowOpenWith(const QString &filepath);
 void UnsafeLaunch(const QString &filepath);
 
 void PostprocessDownloaded(const QString &filepath);
+[[nodiscard]] bool IsUnmoved(const QFile &file);
+void CloseAndRemoveIfUnmoved(QFile &file);
 
 } // namespace File
 

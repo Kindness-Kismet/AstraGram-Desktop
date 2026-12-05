@@ -13,10 +13,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/text/text.h"
 #include "ui/widgets/fields/input_field.h"
 
-#ifndef TDESKTOP_DISABLE_SPELLCHECK
 #include "boxes/dictionaries_manager.h"
 #include "spellcheck/spelling_highlighter.h"
-#endif // TDESKTOP_DISABLE_SPELLCHECK
 
 #include <QtCore/QMargins>
 #include <QtGui/QClipboard>
@@ -125,6 +123,7 @@ void InitSpellchecker(
 	std::shared_ptr<Main::SessionShow> show);
 
 bool HasSendText(not_null<const Ui::InputField*> field);
+[[nodiscard]] bool HasSendText(const QString &text);
 
 void InitMessageFieldFade(
 	not_null<Ui::InputField*> field,

@@ -12,6 +12,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "core/core_settings.h"
 #include "lang/lang_keys.h"
 #include "ui/widgets/tooltip.h"
+
 #include "styles/style_chat_helpers.h"
 #include "styles/style_widgets.h"
 
@@ -21,11 +22,9 @@ ComposeTooltipManager::ComposeTooltipManager(
 	not_null<QWidget*> parent,
 	not_null<Ui::RpWidget*> button,
 	rpl::producer<TextWithEntities> text,
-	base::const_string prefKey,
-	Fn<int()> widthProvider)
+	base::const_string prefKey)
 : _button(button)
-, _prefKey(prefKey)
-, _widthProvider(std::move(widthProvider)) {
+, _prefKey(prefKey) {
 	_tooltip.reset(Ui::CreateChild<Ui::ImportantTooltip>(
 		parent,
 		Ui::MakeTooltipWithClose(
@@ -36,7 +35,7 @@ ComposeTooltipManager::ComposeTooltipManager(
 			st::importantTooltipHide,
 			st::defaultImportantTooltip.padding,
 			[=] { hideAndRemember(); }),
-		st::historyRecordTooltip));
+		st::historyAiComposeTooltip));
 	_tooltip->setObjectName(u"composeTooltip."_q + _prefKey.utf16());
 	_tooltip->toggleFast(false);
 	_button->geometryValue(
@@ -100,19 +99,13 @@ void ComposeTooltipManager::updateGeometry() {
 	if (_button->isHidden()) {
 		return;
 	}
-	const auto geometry = QRect(
-		_button->mapTo(_tooltip->parentWidget(), QPoint()),
-		_button->size());
-	const auto maxWidth = _widthProvider();
-	const auto countPosition = [=](QSize size) {
-		const auto left = geometry.x()
-			+ geometry.width()
-			- size.width();
-		return QPoint(
-			std::max(std::min(left, maxWidth - size.width()), 0),
-			geometry.y() - size.height() - st::historyAiComposeTooltipSkip);
-	};
-	_tooltip->pointAt(geometry, RectPart::Top, countPosition);
+	const auto skip = st::historyAiComposeTooltipSkip;
+	const auto position = Ui::MapFrom(
+		_tooltip->parentWidget(),
+		_button,
+		QPoint());
+	const auto area = QRect(position, _button->size());
+	_tooltip->pointAt(area.adjusted(0, -skip, 0, skip));
 }
 
 void ComposeTooltipManager::raise() {

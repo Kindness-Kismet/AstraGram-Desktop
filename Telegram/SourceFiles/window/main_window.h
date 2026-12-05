@@ -7,10 +7,14 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #pragma once
 
-#include "ui/widgets/rp_window.h"
-#include "base/timer.h"
 #include "base/object_ptr.h"
+#include "base/timer.h"
 #include "core/core_settings.h"
+#include "ui/widgets/rp_window.h"
+
+namespace Data {
+class Thread;
+} // namespace Data
 
 namespace Main {
 class Session;
@@ -152,6 +156,8 @@ public:
 	}
 
 protected:
+	virtual void setDialogTitle(const QString &text, Data::Thread *thread);
+
 	void handleStateChanged(Qt::WindowState state);
 	void handleActiveChanged(bool active);
 	void handleVisibleChanged(bool visible);

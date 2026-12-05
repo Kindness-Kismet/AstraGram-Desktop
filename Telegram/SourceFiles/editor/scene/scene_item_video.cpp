@@ -7,11 +7,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "editor/scene/scene_item_video.h"
 
-#include "editor/editor_audio_menu.h"
-#include "lang/lang_keys.h"
+#include "ui/controls/menu_volume_item.h"
 #include "ui/rect.h"
-#include "ui/widgets/popup_menu.h"
-#include "styles/style_menu_icons.h"
+
+#include "styles/style_editor.h"
 
 #include <QtGui/QPainterPath>
 
@@ -183,19 +182,12 @@ void ItemVideo::paint(
 }
 
 void ItemVideo::fillContextMenu(not_null<Ui::PopupMenu*> menu) {
-	if (_isBackground) {
-		const auto locked = _isLocked;
-		menu->addAction(
-			locked
-				? tr::lng_story_video_unlock(tr::now)
-				: tr::lng_story_video_lock(tr::now),
-			[=] { setBackgroundLocked(!locked); },
-			&st::mediaMenuIconPrivacy);
-	}
 	if (_clip->hasAudio()) {
-		AddVolumeAction(menu, _clip->volume(), [=](float64 volume) {
-			_clip->setVolume(volume);
-		});
+		Ui::AddVolumeAction(
+			menu,
+			_clip->volume(),
+			[=](float64 volume) { _clip->setVolume(volume); },
+			st::photoEditorAudioVolumeItem);
 	}
 }
 

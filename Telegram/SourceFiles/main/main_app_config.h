@@ -7,8 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #pragma once
 
-#include "mtproto/sender.h"
 #include "base/algorithm.h"
+#include "mtproto/sender.h"
 
 namespace Ui {
 struct ColorIndicesCompressed;
@@ -139,6 +139,8 @@ public:
 	[[nodiscard]] QString oldWalletBotUsername() const;
 	[[nodiscard]] bool walletAvailable() const;
 
+	[[nodiscard]] QString speechToText() const;
+
 	[[nodiscard]] int storiesAlbumLimit() const;
 	[[nodiscard]] bool storiesPostingAvailable() const;
 	[[nodiscard]] bool storiesPostingPremiumOnly() const;
@@ -159,6 +161,7 @@ public:
 	[[nodiscard]] std::vector<StarsColoring> groupCallColorings() const;
 
 	[[nodiscard]] std::vector<std::vector<int>> craftAttributePermilles() const;
+	[[nodiscard]] bool craftMintedFirstSource() const;
 
 	void refresh(bool force = false);
 

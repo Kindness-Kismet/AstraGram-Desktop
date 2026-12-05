@@ -7,10 +7,10 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #pragma once
 
+#include "base/timer.h"
+#include "base/weak_ptr.h"
 #include "media/streaming/media_streaming_common.h"
 #include "media/streaming/media_streaming_file_delegate.h"
-#include "base/weak_ptr.h"
-#include "base/timer.h"
 #include "rpl/variable.h"
 
 namespace Media {
@@ -67,6 +67,8 @@ public:
 
 	[[nodiscard]] int64 fileSize() const;
 	[[nodiscard]] QSize videoSize() const;
+	[[nodiscard]] crl::time videoPosition() const;
+	[[nodiscard]] std::optional<int64> frameStepAnchor(FrameSeek direction) const;
 	[[nodiscard]] QImage frame(
 		const FrameRequest &request,
 		const Instance *instance = nullptr) const;
@@ -197,6 +199,7 @@ private:
 	Stage _stage = Stage::Uninitialized;
 	std::optional<Error> _lastFailure;
 	bool _pausedByUser = false;
+	bool _resumeAfterFrameSeek = false;
 	bool _pausedByWaitingForData = false;
 	bool _paused = false;
 	bool _audioFinished = false;

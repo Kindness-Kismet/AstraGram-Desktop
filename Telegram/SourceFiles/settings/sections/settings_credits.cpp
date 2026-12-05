@@ -10,6 +10,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "api/api_credits.h"
 #include "api/api_earn.h"
+#include "api/api_filter_updates.h"
 #include "api/api_statistics.h"
 #include "base/call_delayed.h"
 #include "boxes/gift_credits_box.h"
@@ -29,9 +30,9 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "info/channel_statistics/earn/earn_format.h"
 #include "info/channel_statistics/earn/earn_icons.h"
 #include "info/channel_statistics/earn/info_channel_earn_list.h"
-#include "info/info_memento.h"
 #include "info/settings/info_settings_widget.h"
 #include "info/statistics/info_statistics_list_controllers.h"
+#include "info/info_memento.h"
 #include "lang/lang_keys.h"
 #include "main/main_account.h"
 #include "main/main_session.h"
@@ -50,29 +51,30 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/effects/premium_graphics.h"
 #include "ui/effects/premium_top_bar.h"
 #include "ui/layers/generic_box.h"
-#include "ui/painter.h"
-#include "ui/rect.h"
 #include "ui/text/custom_emoji_instance.h"
 #include "ui/text/format_values.h"
 #include "ui/text/text_custom_emoji.h"
 #include "ui/text/text_utilities.h"
-#include "ui/vertical_list.h"
 #include "ui/widgets/buttons.h"
 #include "ui/widgets/slider_natural_width.h"
 #include "ui/widgets/sliding_tabs.h"
 #include "ui/wrap/fade_wrap.h"
 #include "ui/wrap/slide_wrap.h"
 #include "ui/wrap/vertical_layout.h"
+#include "ui/painter.h"
+#include "ui/rect.h"
+#include "ui/vertical_list.h"
 #include "window/window_session_controller.h"
+
+#include "styles/style_channel_earn.h"
 #include "styles/style_chat.h"
 #include "styles/style_credits.h"
 #include "styles/style_giveaway.h"
 #include "styles/style_info.h"
 #include "styles/style_layers.h"
+#include "styles/style_menu_icons.h"
 #include "styles/style_premium.h"
 #include "styles/style_settings.h"
-#include "styles/style_menu_icons.h"
-#include "styles/style_channel_earn.h"
 
 namespace Settings {
 namespace {
@@ -106,7 +108,7 @@ void BuildCreditsSectionContent(
 		not_null<Main::Session*> session,
 		const MTPUpdates &updates) {
 	auto result = std::optional<CreditsAmount>();
-	const auto check = [&](const MTPUpdate &update) {
+	Api::ForEachUpdate(updates, [&](const MTPUpdate &update) {
 		update.match([&](const MTPDupdateStarsRevenueStatus &data) {
 			if (peerFromMTP(data.vpeer()) != session->userPeerId()) {
 				return;
@@ -121,19 +123,6 @@ void BuildCreditsSectionContent(
 			}
 		}, [](const auto &) {
 		});
-	};
-	const auto checkList = [&](const MTPVector<MTPUpdate> &list) {
-		for (const auto &update : list.v) {
-			check(update);
-		}
-	};
-	updates.match([&](const MTPDupdates &data) {
-		checkList(data.vupdates());
-	}, [&](const MTPDupdatesCombined &data) {
-		checkList(data.vupdates());
-	}, [&](const MTPDupdateShort &data) {
-		check(data.vupdate());
-	}, [](const auto &) {
 	});
 	return result;
 }

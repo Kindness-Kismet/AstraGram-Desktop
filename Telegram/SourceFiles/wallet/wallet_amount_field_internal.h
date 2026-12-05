@@ -379,7 +379,10 @@ private:
 
 class EquivalentLabel final : public Ui::RpWidget {
 public:
-	EquivalentLabel(QWidget *parent, Ui::Text::MarkedContext context);
+	EquivalentLabel(
+		QWidget *parent,
+		Ui::Text::MarkedContext context,
+		bool swappable);
 
 	void setLabel(AmountLabel label);
 	[[nodiscard]] rpl::producer<int> labelWidthValue() const;
