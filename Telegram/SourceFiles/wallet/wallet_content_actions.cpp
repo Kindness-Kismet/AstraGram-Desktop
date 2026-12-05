@@ -1,5 +1,7 @@
 #include "wallet/wallet_content_internal.h"
 
+#include "wallet/wallet_staking.h"
+
 namespace Wallet {
 using namespace ContentDetails;
 
@@ -14,6 +16,7 @@ namespace ContentDetails {
 		const TransferItem &b) {
 	return (ShowsCollectible(a) == ShowsCollectible(b))
 		&& (a.onchainGift == b.onchainGift)
+		&& (ShowsStakingRequest(a) == ShowsStakingRequest(b))
 		&& (a.collectible == b.collectible)
 		&& (a.collectibleRecord == b.collectibleRecord)
 		&& (a.amountNano == b.amountNano)

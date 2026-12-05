@@ -1,5 +1,7 @@
 #include "wallet/wallet_content_internal.h"
 
+#include "wallet/wallet_staking.h"
+
 namespace Wallet {
 using namespace ContentDetails;
 
@@ -39,6 +41,8 @@ void AddDetailsTable(
 		AddGiftMoveDetailsRows(table, item);
 	} else if (ShowsOnchainGift(item)) {
 		AddOnchainGiftDetailsRows(table, box->uiShow(), session, item);
+	} else if (ShowsStaking(item)) {
+		AddStakingDetailsRows(table, item);
 	} else if (peer) {
 		AddPeerCounterpartyRows(box, table, show, peer, item);
 	} else if (!item.counterparty.isEmpty()) {
@@ -1060,7 +1064,9 @@ void WalletTransactionBox(
 				: headerBottomSkip;
 			AddOnchainGiftPill(header, state->item, skip);
 		}
-		if (onchain ? (state->item.amountNano != 0) : !collectible) {
+		if (ShowsStakingRequest(state->item)) {
+			Ui::AddSkip(header, headerBottomSkip);
+		} else if (onchain ? (state->item.amountNano != 0) : !collectible) {
 			AddDetailsAmountHeader(
 				header,
 				state->item,

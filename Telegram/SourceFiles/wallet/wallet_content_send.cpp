@@ -416,14 +416,7 @@ void WalletSendBox(
 				.decimal = formatted.separator,
 			};
 		}
-		const auto rule = Ui::LookupCurrencyRule(rate.currency);
-		return AmountLabel{
-			.prefix = tr::marked(QChar('~')),
-			.amount = FormatFiatAmount(amount, rate),
-			.decimal = QString(QChar(rule.decimal)),
-			.suffix = u" "_q + rate.currency,
-			.unit = rate.currency,
-		};
+		return GramEquivalentLabel(amount, rate);
 	});
 	const auto amountField = AddAmountField(
 		inner,

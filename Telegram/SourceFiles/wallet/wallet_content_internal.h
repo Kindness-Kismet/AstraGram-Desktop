@@ -700,6 +700,7 @@ struct HistoryRowContent {
 	PeerData *peer = nullptr;
 	bool itemAmount = false;
 	TransferOnchainGift onchainGift = TransferOnchainGift::None;
+	bool noAmount = false;
 	QString collectible;
 	std::optional<CollectibleRecord> collectibleRecord;
 
