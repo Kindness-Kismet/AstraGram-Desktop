@@ -3,14 +3,13 @@
 namespace Wallet {
 using namespace ContentDetails;
 
-namespace ContentDetails {
-
 void AddDetailsAmountHeader(
 		not_null<Ui::VerticalLayout*> layout,
 		const TransferItem &item,
 		int topSkip,
 		int bottomSkip,
-		rpl::producer<FiatRate> rate) {
+		rpl::producer<FiatRate> rate,
+		const QString &unit) {
 	const auto container = layout->add(
 		object_ptr<Ui::RpWidget>(layout),
 		style::margins(0, topSkip, 0, bottomSkip),
@@ -41,10 +40,12 @@ void AddDetailsAmountHeader(
 	// one header only makes the line harder to read.
 	const auto ticker = Ui::CreateChild<Ui::FlatLabel>(
 		container,
-		tr::lng_action_gram_transfer_ticker(
-			tr::now,
-			lt_count,
-			std::abs(item.amountNano / float64(Ui::kNanosInOne))).toUpper(),
+		unit.isEmpty()
+			? tr::lng_action_gram_transfer_ticker(
+				tr::now,
+				lt_count,
+				std::abs(item.amountNano / float64(Ui::kNanosInOne))).toUpper()
+			: unit,
 		st::walletDetailsTickerLabel);
 	ticker->show();
 	const auto subdued = (item.status == TransferItem::Status::Pending)
@@ -120,6 +121,8 @@ void AddDetailsAmountHeader(
 		ticker->sizeValue()
 	) | rpl::on_next(relayout, container->lifetime());
 }
+
+namespace ContentDetails {
 
 void AddDetailsCollectibleHeader(
 		not_null<Ui::VerticalLayout*> layout,

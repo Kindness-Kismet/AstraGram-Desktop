@@ -844,6 +844,8 @@ not_null<Ui::RpWidget*> AddHistoryRow(
 	};
 }
 
+} // namespace ContentDetails
+
 // WHY: it plays once when the box finishes showing and a click replays it
 // once it has stopped, with no pointer cursor or anything else saying so,
 // because finding that out is the whole of it.
@@ -883,7 +885,5 @@ void AddWalletLottie(
 		animate(anim::repeat::once);
 	}, raw->lifetime());
 }
-
-} // namespace ContentDetails
 
 } // namespace Wallet

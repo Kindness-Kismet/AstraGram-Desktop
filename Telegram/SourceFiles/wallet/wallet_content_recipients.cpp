@@ -38,6 +38,8 @@ void ApplyButtonDisabledLook(not_null<Ui::RoundButton*> button) {
 	button->setTextFgOverride(color);
 }
 
+} // namespace ContentDetails
+
 void SetButtonDisabledLook(
 		not_null<Ui::RoundButton*> button,
 		bool disabled) {
@@ -54,6 +56,8 @@ void SetButtonDisabledLook(
 		}, button->lifetime());
 	}
 }
+
+namespace ContentDetails {
 
 // The send box offers to fund an empty wallet, so the balance never hides one.
 [[nodiscard]] bool CanSendToUser(

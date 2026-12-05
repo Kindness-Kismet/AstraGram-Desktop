@@ -1104,18 +1104,6 @@ not_null<SendingHistoryRow*> AddSendingHistoryRow(
 		const TransferItem &item,
 		not_null<Main::Session*> session);
 
-void AddWalletLottie(
-		not_null<Ui::GenericBox*> box,
-		const style::margins &margin = style::margins(),
-		Ui::VerticalLayout *container = nullptr);
-
-void AddDetailsAmountHeader(
-		not_null<Ui::VerticalLayout*> layout,
-		const TransferItem &item,
-		int topSkip,
-		int bottomSkip,
-		rpl::producer<FiatRate> rate = nullptr);
-
 void AddDetailsCollectibleHeader(
 		not_null<Ui::VerticalLayout*> layout,
 		not_null<Main::Session*> session,
@@ -1232,10 +1220,6 @@ void AddBoxCloseButton(
 		rpl::producer<QString> text,
 		rpl::producer<bool> busy);
 
-void AddBusyFooterSpinner(
-		not_null<Ui::RoundButton*> button,
-		rpl::producer<bool> shown);
-
 void AddRowSpinner(
 		not_null<Ui::SettingsButton*> button,
 		rpl::producer<bool> shown);
@@ -1295,13 +1279,6 @@ void WalletReceiveBox(
 		not_null<Ui::GenericBox*> box,
 		not_null<Main::Session*> session,
 		const QString &address);
-
-void AddWalletFeaturesBody(
-		not_null<Ui::GenericBox*> box,
-		rpl::producer<QString> title,
-		rpl::producer<QString> subtitle,
-		const std::vector<Ui::FeatureListEntry> &features,
-		rpl::producer<QString> button);
 
 void WalletHowItWorksBox(
 		not_null<Ui::GenericBox*> box,
@@ -1573,10 +1550,6 @@ namespace ContentDetails {
 [[nodiscard]] QString SendUserLoadErrorText(const QString &error);
 
 void ApplyButtonDisabledLook(not_null<Ui::RoundButton*> button);
-
-void SetButtonDisabledLook(
-		not_null<Ui::RoundButton*> button,
-		bool disabled);
 
 [[nodiscard]] bool CanSendToUser(
 		not_null<Main::Session*> session,
