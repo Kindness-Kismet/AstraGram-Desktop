@@ -48,6 +48,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "ui/boxes/confirm_box.h"
 #include "ui/controls/button_context_menu.h"
 #include "ui/controls/userpic_button.h"
+#include "ui/new_badges.h"
 #include "ui/text/text_utilities.h"
 #include "ui/widgets/fields/input_field.h"
 #include "ui/widgets/menu/menu_add_action_callback_factory.h"
@@ -557,9 +558,10 @@ void SetupChatAutomation(
 	});
 
 	const auto &st = st::settingsButton;
+	auto title = tr::lng_settings_chat_automation_label();
 	const auto button = AddButtonWithLabel(
 		container,
-		tr::lng_settings_chat_automation_label(),
+		rpl::duplicate(title),
 		std::move(label),
 		st,
 		{ &st::settingsIconChatAutomation });
