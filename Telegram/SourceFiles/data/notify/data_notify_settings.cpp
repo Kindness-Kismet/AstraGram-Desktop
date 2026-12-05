@@ -24,6 +24,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_user.h"
 #include "extras/features/secret_chats/secret_chat_peer.h"
 #include "history/history.h"
+#include "main/main_session.h"
 #include "window/notifications_manager.h"
 
 namespace Data {
