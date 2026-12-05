@@ -652,14 +652,15 @@ template <typename Flags>
 						st::defaultCheck,
 						toggled);
 				}
+				const auto &checkboxStyle = Settings::IsInCardGroup(verticalLayout)
+					? st::settingsCardCheckbox
+					: st::settingsCheckbox;
 				const auto checkbox = verticalLayout->add(
 					object_ptr<Ui::Checkbox>(
 						verticalLayout,
 						entry.label,
-						(Settings::IsInCardGroup(verticalLayout)
-							? st::settingsCardCheckbox
-							: st::settingsCheckbox,
-						std::move(check))),
+						checkboxStyle,
+						std::move(check)),
 					st.padding);
 				const auto button = Ui::CreateChild<Ui::RippleButton>(
 					verticalLayout.get(),
