@@ -1,6 +1,7 @@
 #include "wallet/wallet_content_internal.h"
 
 #include "extras/features/window_material/window_material.h"
+#include "wallet/wallet_staking.h"
 
 namespace Wallet {
 using namespace ContentDetails;

@@ -1,6 +1,7 @@
 #include "wallet/wallet_content_internal.h"
 
 #include "extras/features/window_material/window_material.h"
+#include "wallet/wallet_staking.h"
 
 namespace Wallet {
 using namespace ContentDetails;
@@ -16,6 +17,8 @@ namespace ContentDetails {
 		Lang::FormatCreditsAmountToShort(amount).string));
 	return result;
 }
+
+} // namespace ContentDetails
 
 void AddIslandRowLabel(
 		not_null<InfoIslandEntry*> button,
@@ -51,6 +54,8 @@ void AddIslandRowLabel(
 	label->heightValue(
 	) | rpl::on_next(updateLabelGeometry, label->lifetime());
 }
+
+namespace ContentDetails {
 
 void Content::setupInfoIsland(not_null<StakingCountdown*> staking) {
 	auto owned = object_ptr<InfoIsland>(_pinnedInner);

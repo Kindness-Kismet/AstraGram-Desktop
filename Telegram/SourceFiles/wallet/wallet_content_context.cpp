@@ -13,6 +13,8 @@ namespace ContentDetails {
 	});
 }
 
+} // namespace ContentDetails
+
 InfoIslandEntry::InfoIslandEntry(
 	QWidget *parent,
 	rpl::producer<QString> text,
@@ -179,6 +181,8 @@ void InfoIsland::paintPill(QPainter &p) {
 			st::shadowFg);
 	}
 }
+
+namespace ContentDetails {
 
 KeyContext::KeyContext(
 	std::shared_ptr<Main::SessionShow> show,

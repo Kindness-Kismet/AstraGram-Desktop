@@ -369,6 +369,8 @@ void OpenWalletUrl(
 	}
 }
 
+} // namespace ContentDetails
+
 not_null<Ui::IconButton*> AddRowChevron(not_null<Ui::RpWidget*> button) {
 	const auto arrow = Ui::CreateChild<Ui::IconButton>(
 		button,
@@ -387,6 +389,8 @@ not_null<Ui::IconButton*> AddRowChevron(not_null<Ui::RpWidget*> button) {
 	}, arrow->lifetime());
 	return arrow;
 }
+
+namespace ContentDetails {
 
 void WalletReceiveBox(
 		not_null<Ui::GenericBox*> box,

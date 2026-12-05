@@ -119,6 +119,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "wallet/wallet_diamond_flight.h"
 #include "wallet/wallet_fiat.h"
 #include "wallet/wallet_gift_move_presentation.h"
+#include "wallet/wallet_info_island.h"
 #include "wallet/wallet_key_protection.h"
 #include "wallet/wallet_move_to_gifts.h"
 #include "wallet/wallet_onchain_gift_presentation.h"
@@ -161,6 +162,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "styles/style_window.h"
 
 namespace Wallet {
+
+class StakingCountdown;
 
 namespace ContentDetails {
 
@@ -315,10 +318,6 @@ class BalanceInk;
 class Card;
 
 
-class InfoIsland;
-
-class InfoIslandEntry;
-
 class SendingHistoryRow;
 
 struct SendingRow;
@@ -429,7 +428,7 @@ private:
 
 	void setupContent();
 	void setupPinned();
-	void setupInfoIsland();
+	void setupInfoIsland(not_null<StakingCountdown*> staking);
 	void setupWaltEntry(not_null<InfoIsland*> island);
 	void setupEarningsEntry(not_null<InfoIsland*> island);
 	void setupOldWalletEntry(not_null<InfoIsland*> island);
@@ -633,54 +632,6 @@ private:
 	float64 _fiatWidth = 0.;
 	int _outerWidth = 0;
 	BalanceStyle _style = BalanceStyle::Balance;
-
-};
-
-class InfoIslandEntry final : public Ui::SettingsButton {
-public:
-	InfoIslandEntry(
-		QWidget *parent,
-		rpl::producer<QString> text,
-		const style::SettingsButton &st);
-	InfoIslandEntry(
-		QWidget *parent,
-		std::nullptr_t,
-		const style::SettingsButton &st);
-
-	void setRounding(RectParts corners, int radius);
-	void setMinimalHeight(int height);
-
-protected:
-	int resizeGetHeight(int newWidth) override;
-	QImage prepareRippleMask() const override;
-
-private:
-	RectParts _corners;
-	int _radius = 0;
-	int _minimalHeight = 0;
-
-};
-
-class InfoIsland final : public Ui::VerticalLayout {
-public:
-	explicit InfoIsland(QWidget *parent);
-
-	not_null<Ui::SlideWrap<InfoIslandEntry>*> add(
-		object_ptr<InfoIslandEntry> entry);
-	[[nodiscard]] rpl::producer<bool> anyShownValue() const;
-
-protected:
-	int resizeGetHeight(int newWidth) override;
-
-private:
-	void refreshRounding();
-	void paintPill(QPainter &p);
-	[[nodiscard]] QRect pillRect() const;
-
-	std::vector<Ui::SlideWrap<InfoIslandEntry>*> _entries;
-	Ui::MultiSlideTracker _tracker;
-	Ui::BoxShadow _shadow;
-	QMargins _extend;
 
 };
 
@@ -1339,8 +1290,6 @@ void OpenWalletUrl(
 		not_null<Main::Session*> session,
 		std::shared_ptr<Ui::Show> show,
 		const QString &url);
-
-not_null<Ui::IconButton*> AddRowChevron(not_null<Ui::RpWidget*> button);
 
 void WalletReceiveBox(
 		not_null<Ui::GenericBox*> box,
@@ -2452,13 +2401,6 @@ struct ListAnchorRow {
 [[nodiscard]] TextWithEntities IslandAmount(
 		const TextWithEntities &mark,
 		CreditsAmount amount);
-
-void AddIslandRowLabel(
-		not_null<InfoIslandEntry*> button,
-		rpl::producer<TextWithEntities> text,
-		Ui::Text::MarkedContext context);
-
-
 
 class CurrencyListWidget final : public Ui::RpWidget {
 public:
