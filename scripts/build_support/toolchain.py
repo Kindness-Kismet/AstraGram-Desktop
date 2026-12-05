@@ -87,6 +87,17 @@ def _finalize(environment: dict[str, str]) -> dict[str, str]:
     for key in _ENVIRONMENT_LEAKS:
         environment.pop(key, None)
 
+    tools_dir = environment.get("VCTOOLSINSTALLDIR")
+    host_arch = environment.get("VSCMD_ARG_HOST_ARCH")
+    if not tools_dir or not host_arch:
+        raise SystemExit("MSVC environment did not report VCToolsInstallDir and VSCMD_ARG_HOST_ARCH.")
+    msvc_bin = Path(tools_dir) / "bin" / f"Host{host_arch}" / TARGET_VCVARS_ARCH
+    linker = msvc_bin / "link.exe"
+    if not linker.is_file():
+        raise SystemExit(f"MSVC linker not found at {linker}.")
+    # Git Bash 的 GNU link.exe 可能排在 MSVC 链接器之前。
+    environment["PATH"] = f"{msvc_bin}{os.pathsep}" + environment.get("PATH", "")
+
     cmake_bin = vs_installation() / _CMAKE_SUBPATH
     # PATH 里常有更旧的 CMake（MinGW 的 3.30.0 在多配置生成器下 FindPython 会报错），
     # VS 配套的那份版本与工具链同步，必须排在最前
