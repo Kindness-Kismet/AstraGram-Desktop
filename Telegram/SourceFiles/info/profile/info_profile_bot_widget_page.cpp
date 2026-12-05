@@ -13,7 +13,6 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_chat_participant_status.h"
 #include "info/profile/info_profile_badge.h"
 #include "info/profile/info_profile_inner_widget.h"
-#include "info/profile/info_profile_music_button.h"
 #include "info/profile/info_profile_status_label.h"
 #include "info/profile/info_profile_values.h"
 #include "info/profile/info_profile_widget.h"
@@ -30,6 +29,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "tgw/tgw_runtime.h"
 #include "tgw/tgw_stopped_badge.h"
 #include "tgw/tgw_theme.h"
+#include "ui/effects/animation_value.h"
 #include "ui/image/image_prepare.h"
 #include "ui/style/style_core_scale.h"
 #include "ui/widgets/menu/menu_add_action_callback.h"
@@ -768,12 +768,17 @@ void BotWidgetPage::paintBacking(const Ui::BoxShadow &shadow) {
 	auto p = QPainter(_backing.get());
 	auto hq = PainterHighQualityEnabler(p);
 	const auto day = !Window::Theme::IsNightMode();
-	const auto colors = ComputePillColors(std::nullopt);
+	const auto fill = anim::with_alpha(
+		st::boxBg->c,
+		1. - st::infoProfileTopBarActionButtonBgOpacity);
 	const auto paint = [&](QRect pill) {
 		if (day) {
 			shadow.paint(p, pill, pill.height() / 2);
 		}
-		PaintPillBackground(p, pill, colors);
+		const auto radius = pill.height() / 2.;
+		p.setPen(Qt::NoPen);
+		p.setBrush(fill);
+		p.drawRoundedRect(pill, radius, radius);
 	};
 	const auto control = [&](Ui::IconButton *button) {
 		if (button) {
