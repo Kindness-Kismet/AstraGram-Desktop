@@ -859,8 +859,8 @@ storiesComposeControls: ComposeControls(defaultComposeControls) {
 				textFgOver: storiesComposeWhiteText;
 				textBg: storiesComposeBg;
 				textBgOver: storiesComposeBgOver;
-				icon: icon {{ "settings/language", storiesComposeGrayIcon }};
-				iconOver: icon {{ "settings/language", storiesComposeGrayIcon }};
+				icon: icon {{ "menu/language", storiesComposeGrayIcon }};
+				iconOver: icon {{ "menu/language", storiesComposeGrayIcon }};
 				ripple: storiesComposeRipple;
 			}
 			send: RoundButton(historyRecordLiveSend) {
