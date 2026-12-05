@@ -52,7 +52,7 @@ rpl::producer<TextWithEntities> aboutText() {
 }
 
 QString projectGithubLink() {
-	return u"https://github.com/Kindness-Kismet/AstraGram-Desktop"_q;
+	return u"https://github.com/Kindness-Net/AstraGram-Desktop"_q;
 }
 
 void AboutBox(not_null<Ui::GenericBox*> box, Window::SessionController* controller) {

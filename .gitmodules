@@ -24,7 +24,7 @@
 	url = https://github.com/desktop-app/lib_lottie.git
 [submodule "Telegram/lib_tl"]
 	path = Telegram/lib_tl
-	url = https://github.com/Kindness-Kismet/lib_tl.git
+	url = https://github.com/Kindness-Net/lib_tl.git
 [submodule "Telegram/lib_spellcheck"]
 	path = Telegram/lib_spellcheck
 	url = https://github.com/desktop-app/lib_spellcheck
@@ -88,7 +88,7 @@
 	url = https://github.com/desktop-app/lib_translate
 [submodule "Telegram/lib_icu"]
 	path = Telegram/lib_icu
-	url = https://github.com/Kindness-Kismet/lib_icu.git
+	url = https://github.com/Kindness-Net/lib_icu.git
 [submodule "Telegram/ThirdParty/cmark-gfm"]
 	path = Telegram/ThirdParty/cmark-gfm
 	url = https://github.com/desktop-app/cmark-gfm.git

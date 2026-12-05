@@ -108,7 +108,7 @@ AstraGram 是适用于 Windows、Linux 和 macOS 的桌面客户端，在
 
 ## 下载
 
-前往 **[发布页面](https://github.com/Kindness-Kismet/AstraGram-Desktop/releases/latest)**，下载对应平台的压缩包：
+前往 **[发布页面](https://github.com/Kindness-Net/AstraGram-Desktop/releases/latest)**，下载对应平台的压缩包：
 
 | 平台 | 文件名格式 |
 |---|---|
@@ -136,7 +136,7 @@ Linux 和 macOS 使用下方各自的构建命令。
 - 约 60 GB 可用空间，其中依赖约占 10 GB，其余用于编译中间文件和产物。
 
 ```bash
-git clone --recursive https://github.com/Kindness-Kismet/AstraGram-Desktop
+git clone --recursive https://github.com/Kindness-Net/AstraGram-Desktop
 cd AstraGram-Desktop
 
 # 首次编译依赖，缓存保存在 build/tmp。
@@ -166,7 +166,7 @@ python scripts/build.py --jobs 8
 [Poetry](https://python-poetry.org/docs/#installation)、Python 3.8+ 和约 60 GB 可用空间，依赖镜像本身约占 20 GB。
 
 ```bash
-git clone --recursive https://github.com/Kindness-Kismet/AstraGram-Desktop
+git clone --recursive https://github.com/Kindness-Net/AstraGram-Desktop
 cd AstraGram-Desktop/Telegram/build/docker/centos_env
 
 # 生成正式版构建镜像，空值表示不启用 DEBUG 和 LTO。
@@ -201,7 +201,7 @@ docker run --rm \
 brew install automake libtool meson nasm ninja pkg-config
 sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
 
-git clone --recursive https://github.com/Kindness-Kismet/AstraGram-Desktop
+git clone --recursive https://github.com/Kindness-Net/AstraGram-Desktop
 cd AstraGram-Desktop
 
 # 首次编译依赖；去掉 silent 可查看详细输出。

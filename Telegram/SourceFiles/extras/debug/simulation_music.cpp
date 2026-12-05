@@ -125,9 +125,11 @@ Result simulateMusic(const QStringList &args) {
 				MTP_flags(voice ? Flag::f_voice : Flag::f_title | Flag::f_performer),
 				MTP_int(12), MTP_string(file.completeBaseName()), MTP_string("本地音乐演示"), MTPstring()));
 		}
-		const auto mtp = MTP_document(MTP_flags(0), MTP_long(id), MTP_long(1),
+		const auto mtp = MTP_document(MTP_flags(MTPDdocument::Flag::f_thumbs), MTP_long(id), MTP_long(1),
 			MTP_bytes(), MTP_int(base::unixtime::now()), MTP_string(round ? "video/mp4" : voice ? "audio/ogg" : "audio/mpeg"),
-			MTP_long(file.size()), MTPVector<MTPPhotoSize>(), MTPVector<MTPVideoSize>(),
+			MTP_long(file.size()), MTP_vector<MTPPhotoSize>({
+				MTP_photoSize(MTP_string("m"), MTP_int(90), MTP_int(90), MTP_int(0)),
+			}), MTPVector<MTPVideoSize>(),
 			MTP_int(1), MTP_vector<MTPDocumentAttribute>(attributes));
 		const auto document = session->data().processDocument(mtp);
 		const auto peer = simulationPeer(session, args.contains(u"protected"_q)
@@ -136,7 +138,7 @@ Result simulateMusic(const QStringList &args) {
 			simulationMediaMessage(peer, session->userPeerId(), messageId, u"本地播放样本"_q,
 				MTP_messageMediaDocument(MTP_flags(MTPDmessageMediaDocument::Flag::f_document),
 					mtp, MTPVector<MTPDocument>(), MTPPhoto(), MTPint(), MTPint())),
-			MessageFlags(), NewMessageType::Existing);
+			MessageFlags(), NewMessageType::Unread);
 		Expects(item != nullptr);
 		auto &media = *session->lifetime().make_state<std::shared_ptr<Data::DocumentMedia>>(
 			document->createMediaView());

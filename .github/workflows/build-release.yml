@@ -459,10 +459,10 @@ jobs:
             if test "$CHANNEL" = beta; then
               printf '## Changes / 更新内容\n\n'
               if test -n "$PREVIOUS_TAG"; then
-                git log --reverse --format='- %s ([%h](https://github.com/Kindness-Kismet/AstraGram-Desktop/commit/%H))' \
+                git log --reverse --format='- %s ([%h](https://github.com/Kindness-Net/AstraGram-Desktop/commit/%H))' \
                   "$PREVIOUS_TAG..$GITHUB_SHA"
               else
-                git log -1 --format='- %s ([%h](https://github.com/Kindness-Kismet/AstraGram-Desktop/commit/%H))' "$GITHUB_SHA"
+                git log -1 --format='- %s ([%h](https://github.com/Kindness-Net/AstraGram-Desktop/commit/%H))' "$GITHUB_SHA"
               fi
             else
               cat .github/CHANGELOG.md
